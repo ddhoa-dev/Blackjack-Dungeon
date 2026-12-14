@@ -160,7 +160,9 @@ public class GameManager : MonoBehaviour
 
     private System.Collections.IEnumerator PlayResolution(CombatResolver.Result result, CombatEffectRecorder log, bool busted)
     {
+        yield return round.RevealRemaining();
         yield return Animation.Play(result, log, busted, () => round.ApplyImpact(result, busted));
+        yield return round.Collect();
         yield return levels.EndTurnSequence();
     }
 
@@ -180,7 +182,7 @@ public class GameManager : MonoBehaviour
 
     public void TryUseItem(ItemData item)
     {
-        if (!round.IsPlayerTurn) return;
+        if (!round.IsPlayerTurn || DeckTracker.Visible) return;
         if (hasPlayerHit)
         {
             ShowNotification("ĐÃ RÚT BÀI! KHÔNG THỂ DÙNG!");

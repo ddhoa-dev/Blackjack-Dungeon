@@ -5,6 +5,7 @@ using static BuffView;
 public sealed class BuffHUD : MonoBehaviour
 {
     private static BuffHUD current;
+    internal static bool Visible => current && current.overview != null && current.overview.Visible;
     private GameManager gm;
     private RoundController round;
     private BuffOverviewUI overview;
@@ -64,7 +65,7 @@ public sealed class BuffHUD : MonoBehaviour
 
     private bool CanOpen()
     {
-        if (Time.timeScale <= 0) return false;
+        if (DeckTracker.Visible || Time.timeScale <= 0) return false;
         return round.CanInspectBuffs || (gm.buffSelectionPanel && gm.buffSelectionPanel.activeInHierarchy)
             || (gm.shopManager && gm.shopManager.shopPanel && gm.shopManager.shopPanel.activeInHierarchy)
             || (gm.gameOverPanel && gm.gameOverPanel.activeInHierarchy);

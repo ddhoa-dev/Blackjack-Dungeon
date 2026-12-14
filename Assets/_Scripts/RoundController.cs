@@ -1,12 +1,14 @@
+using System.Collections;
 using System.Collections.Generic;
 
 // Quản lý đúng một ván từ đặt cược đến khi trả bài vào discard pile.
 internal sealed class RoundController
 {
-    private enum Phase { Inactive, Betting, Player, Dealer, Resolving, Impact }
+    private enum Phase { Inactive, Betting, Drawing, Player, Dealer, Resolving, Impact, Between }
 
     private readonly GameManager gm;
     private readonly BattleUI ui;
+    private readonly CardMotion motion;
     private Phase phase;
     private EnemyAbilityData ability;
     private bool doubled;
@@ -15,6 +17,7 @@ internal sealed class RoundController
     {
         this.gm = gm;
         this.ui = ui;
+        motion = new CardMotion(gm,ui,this);
     }
 
     internal bool IsPlayerTurn => phase == Phase.Player;
@@ -40,7 +43,7 @@ internal sealed class RoundController
 
     internal void AddChip(int amount)
     {
-        if (phase != Phase.Betting || amount <= 0 || amount > gm.player.CurrentHP - gm.currentBet) return;
+        if (DeckTracker.Visible || phase != Phase.Betting || amount <= 0 || amount > gm.player.CurrentHP - gm.currentBet) return;
         gm.currentBet += amount;
         SfxManager.Play(Sfx.Chip);
         ui.RefreshBet(animate: true);
@@ -48,57 +51,42 @@ internal sealed class RoundController
 
     internal void ClearBet()
     {
-        if (phase != Phase.Betting) return;
+        if (DeckTracker.Visible || phase != Phase.Betting) return;
         if (gm.currentBet > 0) SfxManager.Play(Sfx.Clear);
         gm.currentBet = 0;
         ui.RefreshBet();
     }
 
+    internal bool ShowPiles => phase != Phase.Inactive &&
+        (phase != Phase.Between || (gm.player.CurrentHP > 0 && gm.enemy.CurrentHP > 0));
+
     internal void Deal()
     {
-        if (phase != Phase.Betting || gm.currentBet <= 0) return;
-        phase = Phase.Player;
+        if (phase != Phase.Betting || gm.currentBet <= 0 || DeckTracker.Visible) return;
+        phase = Phase.Drawing;
         if (gm.playerDeck.GetCardsRemaining() == 0) gm.playerDeck.InitializeDeck();
         if (gm.enemyDeck.GetCardsRemaining() == 0) gm.enemyDeck.InitializeDeck();
-
         gm.tempScoreBonus = 0;
         gm.tempDamageMultiplier = 1f;
         gm.Modifiers.Clear();
         gm.tempBlock = 0;
         gm.hasPlayerHit = false;
-        // Mở nút trước khi áp dụng Silence Lock và các hiệu ứng đầu ván.
-        ui.ShowPlayerTurn();
+        ui.SetPanels(false,true);
+        ui.LockActions();
+        gm.StartCoroutine(Opening());
+    }
+
+    private IEnumerator Opening()
+    {
+        motion.Begin();
         SfxManager.Play(Sfx.Deal);
+        for (int i=0;i<4;i++)
+            yield return motion.Draw(i%2==0,i==3,.21f);
+        motion.End();
+        phase = Phase.Player;
+        ui.ShowPlayerTurn();
         if (ability != null) ability.OnRoundStart(gm);
-
-        DrawPlayerCard();
-        DrawDealerCard();
-        DrawPlayerCard();
-        DrawDealerCard(hidden: true);
-        ui.ShowPlayerScore();
-        ui.ShowDealerScore(revealed: false);
-
-        if (CalculateScore(gm.playerHand) == 21)
-        {
-            ui.RevealHoleCard();
-            gm.ResolveCombat(false);
-        }
-    }
-
-    private void DrawPlayerCard()
-    {
-        CardData card = gm.playerDeck.GetNextCard();
-        if (card == null) return;
-        gm.playerHand.Add(card);
-        ui.ShowCard(card, gm.playerHandArea, false);
-    }
-
-    private void DrawDealerCard(bool hidden = false)
-    {
-        CardData card = gm.enemyDeck.GetNextCard();
-        if (card == null) return;
-        gm.dealerHand.Add(card);
-        ui.ShowCard(card, gm.dealerHandArea, hidden);
+        if (CalculateScore(gm.playerHand) == 21) gm.ResolveCombat(false);
     }
 
     internal int CalculateScore(List<CardData> hand)
@@ -115,66 +103,55 @@ internal sealed class RoundController
 
     internal void Hit()
     {
-        if (!IsPlayerTurn || !gm.hitButton.interactable) return;
+        if (!IsPlayerTurn || !gm.hitButton.interactable || DeckTracker.Visible) return;
         gm.hasPlayerHit = true;
         gm.doubleButton.interactable = false;
-        DrawHitCard();
-
-        // Hypno chỉ kích hoạt từ HIT chủ động, sau khi kiểm tra Quắc và Ngũ Linh.
-        if (IsPlayerTurn && ability != null) ability.OnPlayerHit(gm);
+        gm.StartCoroutine(HitSequence(true));
     }
 
     internal void DrawExtraCard()
     {
-        if (!IsPlayerTurn) return;
-        ui.Notify("RÚT DÍNH BÀI");
-        DrawHitCard();
+        if (IsPlayerTurn) gm.StartCoroutine(HitSequence(false));
     }
 
-    private void DrawHitCard()
+    private IEnumerator HitSequence(bool manual)
     {
-        SfxManager.Play(Sfx.Draw);
-        DrawPlayerCard();
-        ui.ShowPlayerScore();
+        phase = Phase.Drawing;
+        ui.LockActions();
+        motion.Begin();
+        if (!manual) ui.Notify("RÚT DÍNH BÀI");
+        yield return motion.Draw(true,false,.32f);
+        motion.End();
+        phase = Phase.Player;
         if (CalculateScore(gm.playerHand) > 21)
         {
             gm.ResolveCombat(true);
-            return;
+            yield break;
         }
-
         foreach (var buff in gm.player.activeBuffs)
         {
-            buff.data.OnPostPlayerHit(gm, buff.level);
-            if (!IsPlayerTurn) return;
+            buff.data.OnPostPlayerHit(gm,buff.level);
+            if (!IsPlayerTurn) yield break;
         }
+        if (manual && ability != null) ability.OnPlayerHit(gm);
+        if (!IsPlayerTurn) yield break;
+        gm.hitButton.interactable = gm.playerDeck.GetCardsRemaining() > 0;
+        gm.standButton.interactable = true;
     }
 
     internal void Double()
     {
-        if (!IsPlayerTurn || !gm.doubleButton.interactable || gm.player.CurrentHP < gm.currentBet * 2) return;
-        EndPlayerTurn();
-        gm.currentBet *= 2;
+        if (!IsPlayerTurn || DeckTracker.Visible || !gm.doubleButton.interactable || gm.player.CurrentHP < gm.currentBet*2) return;
         doubled = true;
-        SfxManager.Play(Sfx.Double);
+        gm.currentBet *= 2;
         ui.ShowDamage();
-        DrawPlayerCard();
-        ui.ShowPlayerScore();
-
-        if (CalculateScore(gm.playerHand) > 21) gm.After(0.5f, ResolveDoubleBust);
-        else gm.After(1f, BeginDealerTurn);
-    }
-
-    private void ResolveDoubleBust()
-    {
-        if (phase == Phase.Dealer) gm.ResolveCombat(true);
+        EndPlayerTurn();
     }
 
     internal void Stand()
     {
-        if (!IsPlayerTurn || !gm.standButton.interactable) return;
-        SfxManager.Play(Sfx.Stand);
+        if (!IsPlayerTurn || DeckTracker.Visible || !gm.standButton.interactable) return;
         EndPlayerTurn();
-        BeginDealerTurn();
     }
 
     private void EndPlayerTurn()
@@ -182,29 +159,62 @@ internal sealed class RoundController
         phase = Phase.Dealer;
         gm.hasPlayerHit = true;
         ui.LockActions();
+        gm.StartCoroutine(DealerSequence());
     }
 
-    private void BeginDealerTurn()
+    private IEnumerator DealerSequence()
     {
-        if (phase != Phase.Dealer) return;
-        ui.RevealHoleCard();
-        gm.After(0.5f, PlayDealerHand);
-    }
-
-    private void PlayDealerHand()
-    {
-        if (phase != Phase.Dealer) return;
-        if (ability == null || !ability.OnDealerTurnStop(gm))
+        motion.Begin();
+        SfxManager.Play(doubled ? Sfx.Double : Sfx.Stand);
+        if (doubled)
         {
-            for (int draws = 0; draws < 20 && CalculateScore(gm.dealerHand) < 17; draws++)
+            motion.Caption("DOUBLE   ×2");
+            yield return motion.Draw(true,false,.34f);
+            if (CalculateScore(gm.playerHand)>21)
             {
-                if (gm.enemyDeck.GetCardsRemaining() <= 0) break;
-                DrawDealerCard();
-                SfxManager.Play(Sfx.Draw);
-                ui.ShowDealerScore(revealed: true);
+                motion.End();
+                gm.ResolveCombat(true);
+                yield break;
             }
         }
+        else
+        {
+            motion.Caption("STAND");
+            yield return motion.Wait(.19f);
+        }
+        motion.Caption("LƯỢT DEALER");
+        yield return motion.Wait(.18f);
+        yield return motion.Reveal();
+        if (ability == null || !ability.OnDealerTurnStop(gm))
+        {
+            for (int draws=0; draws<20 && CalculateScore(gm.dealerHand)<17; draws++)
+            {
+                if (gm.enemyDeck.GetCardsRemaining()<=0) break;
+                yield return motion.Wait(.28f);
+                yield return motion.Draw(false,false,.31f);
+            }
+        }
+        yield return motion.Wait(.3f);
+        motion.End();
         gm.ResolveCombat(false);
+    }
+
+    internal IEnumerator RevealRemaining()
+    {
+        if (!motion.Hidden) yield break;
+        motion.Begin();
+        yield return motion.Reveal();
+        motion.End();
+    }
+
+    internal IEnumerator Collect()
+    {
+        motion.Begin();
+        yield return motion.Collect(false);
+        gm.playerDeck.AddToDiscardPile(gm.playerHand);
+        gm.enemyDeck.AddToDiscardPile(gm.dealerHand);
+        motion.End();
+        phase = Phase.Between;
     }
 
     internal bool TryResolve(bool playerBusted, out CombatResolver.Result result, out CombatEffectRecorder log)
@@ -235,19 +245,30 @@ internal sealed class RoundController
             gm.player.TakeDamage(result.Damage);
             if (result.Damage > 0 && ability != null) ability.OnEnemyDealsDamage(gm);
         }
-
-        gm.playerDeck.AddToDiscardPile(gm.playerHand);
-        gm.enemyDeck.AddToDiscardPile(gm.dealerHand);
     }
 
     internal void RedrawPlayerHand()
     {
+        if (!IsPlayerTurn) return;
+        gm.StartCoroutine(Redraw());
+    }
+
+    private IEnumerator Redraw()
+    {
+        bool hit = gm.hitButton.interactable, twice = gm.doubleButton.interactable;
+        phase = Phase.Drawing;
+        ui.LockActions();
+        motion.Begin();
+        yield return motion.Collect(true);
         gm.playerDeck.AddToDiscardPile(gm.playerHand);
-        BattleUI.ClearCards(gm.playerHandArea);
         gm.playerHand.Clear();
-        DrawPlayerCard();
-        DrawPlayerCard();
-        ui.ShowPlayerScore();
+        yield return motion.Draw(true,false,.25f);
+        yield return motion.Draw(true,false,.25f);
+        motion.End();
+        phase = Phase.Player;
+        gm.hitButton.interactable = hit;
+        gm.standButton.interactable = true;
+        gm.doubleButton.interactable = twice;
         ui.Notify("ĐẢO NGƯỢC THỜI GIAN!");
     }
 }

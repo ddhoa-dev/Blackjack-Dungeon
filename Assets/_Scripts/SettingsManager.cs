@@ -47,7 +47,7 @@ public class SettingsManager : MonoBehaviour
 
     private void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Escape) && !DungeonJournal.CloseIfOpen() && !BuffHUD.CloseIfOpen())
+        if (Input.GetKeyDown(KeyCode.Escape) && !DeckTracker.CloseIfOpen() && !DungeonJournal.CloseIfOpen() && !BuffHUD.CloseIfOpen())
             TogglePauseMenu();
     }
 

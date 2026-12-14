@@ -7,7 +7,6 @@ using UnityEngine.UI;
 internal sealed class BattleUI
 {
     private readonly GameManager gm;
-    private GameObject hiddenCard;
 
     internal BattleUI(GameManager gm)
     {
@@ -50,7 +49,6 @@ internal sealed class BattleUI
         }
         ClearCards(gm.playerHandArea);
         ClearCards(gm.dealerHandArea);
-        hiddenCard = null;
         SetResult("");
         if (gm.scoreText) gm.scoreText.text = "";
         if (gm.enemyScoreText) gm.enemyScoreText.text = "";
@@ -124,34 +122,18 @@ internal sealed class BattleUI
         foreach (Transform child in area) Object.Destroy(child.gameObject);
     }
 
-    internal void ShowCard(CardData card, Transform area, bool hidden)
+    internal RectTransform ShowCard(CardData card, Transform area, bool hidden)
     {
-        GameObject view = Object.Instantiate(gm.cardPrefab, area);
-        if (hidden) hiddenCard = view;
-        SetCardFace(view, card, hidden);
+        var view = Object.Instantiate(gm.cardPrefab, area);
         view.transform.localScale = Vector3.zero;
-        view.transform.DOScale(Vector3.one, 0.5f).SetEase(Ease.OutBack);
+        SetCardFace(view, card, hidden);
+        return (RectTransform)view.transform;
     }
 
-    private void SetCardFace(GameObject view, CardData card, bool hidden)
+    internal void SetCardFace(GameObject view, CardData card, bool hidden)
     {
         view.GetComponent<Image>().sprite = hidden ? gm.cardBackSprite : card.cardImage;
         view.GetComponentInChildren<TextMeshProUGUI>().text = hidden ? "" : card.value.ToString();
-    }
-
-    internal void RevealHoleCard()
-    {
-        if (!hiddenCard || gm.dealerHand.Count < 2) return;
-        var view = hiddenCard;
-        CardData card = gm.dealerHand[1];
-        view.transform.DOScale(new Vector3(0, 1, 1), 0.2f).OnComplete(() =>
-        {
-            if (!view || view != hiddenCard) return;
-            SetCardFace(view, card, false);
-            SfxManager.Play(Sfx.Flip);
-            view.transform.DOScale(Vector3.one, 0.2f);
-            ShowDealerScore(true);
-        });
     }
 
     internal void SetResult(string message)
