@@ -10,8 +10,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 816aa8abcc0507342bd6fb1e301ff4ac, type: 3}
-  m_Name: jack club 2
+  m_Name: 8 spade
   m_EditorClassIdentifier: 
   cardName: 
-  value: 10
-  cardImage: {fileID: 3898571254366938939, guid: a2c8790de4058414e842f816c7580acc, type: 3}
+  value: 8
+  cardImage: {fileID: 1544817698980151562, guid: fd8991068a2562449bd87363d060951d, type: 3}

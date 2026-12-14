@@ -10,8 +10,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 816aa8abcc0507342bd6fb1e301ff4ac, type: 3}
-  m_Name: queen club 1
+  m_Name: 9 spade
   m_EditorClassIdentifier: 
   cardName: 
-  value: 10
-  cardImage: {fileID: 5843203172339085442, guid: 08adbecb1ef2db241990c98565037061, type: 3}
+  value: 9
+  cardImage: {fileID: 9180097430876093965, guid: 7fcae9ac89305a24fb8f0655f2b6d4c1, type: 3}

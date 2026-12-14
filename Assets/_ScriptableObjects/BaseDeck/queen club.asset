@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   cardName: 
   value: 10
-  cardImage: {fileID: 5843203172339085442, guid: 08adbecb1ef2db241990c98565037061, type: 3}
+  cardImage: {fileID: 3967041952247850575, guid: f9e03afaeeef6464c8c836185a843b73, type: 3}

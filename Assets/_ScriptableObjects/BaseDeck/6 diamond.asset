@@ -10,8 +10,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 816aa8abcc0507342bd6fb1e301ff4ac, type: 3}
-  m_Name: 6 club 1
+  m_Name: 6 diamond
   m_EditorClassIdentifier: 
   cardName: 
   value: 6
-  cardImage: {fileID: -2566597312478316758, guid: 4e3a7fad1b11a314aa32505bb321e1c6, type: 3}
+  cardImage: {fileID: -7458906498111474741, guid: d2f0123c6fc329c47887d69b33ad4cc6, type: 3}

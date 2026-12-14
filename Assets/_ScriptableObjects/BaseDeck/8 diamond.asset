@@ -10,8 +10,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 816aa8abcc0507342bd6fb1e301ff4ac, type: 3}
-  m_Name: king club 2
+  m_Name: 8 diamond
   m_EditorClassIdentifier: 
   cardName: 
-  value: 10
-  cardImage: {fileID: 2355961170615905679, guid: 6c44a3e3e0ff5c64a9b1f7903f3e5fbd, type: 3}
+  value: 8
+  cardImage: {fileID: -1713745135691237644, guid: 97b8c3585aea0d04e88f735c3439adee, type: 3}

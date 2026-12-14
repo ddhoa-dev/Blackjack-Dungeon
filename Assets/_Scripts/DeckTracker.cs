@@ -41,7 +41,9 @@ internal sealed class PublicDeck
         string name = c.name.ToLowerInvariant();
         int rank = c.value==11 ? 1 : name.StartsWith("jack") ? 11 :
             name.StartsWith("queen") ? 12 : name.StartsWith("king") ? 13 : c.value;
-        return rank+(name.Contains("heart") ? 100 : 0);
+        int suit = name.Contains("heart") ? 1 : name.Contains("spade") ? 2 :
+            name.Contains("diamond") ? 3 : 0;
+        return suit*100+rank;
     }
 }
 
@@ -212,23 +214,27 @@ public sealed class DeckTracker : MonoBehaviour
         for (int i=0;i<data.Cards.Count;i++)
         {
             var entry = data.Cards[i];
-            float x = (i%13-6)*138, y = -147+i/13*237;
+            float x = (i%13-6)*138, y = -175+i/13*140;
             bool used = entry.state==PublicDeck.State.Discard;
             bool table = entry.state==PublicDeck.State.Table;
             string color = used ? "#ADA2A1" : table ? "#8DE8DF" : Gold;
-            var tile = Box(window,"Card",x,y,120,164,color);
-            Art(tile,entry.card.cardImage,0,0,114,158,used ? "#646173" : "#FFFFFF");
-            ui.Label(tile,used ? "Đã bỏ" : table ? "Trên bàn" : "Chưa lộ",0,105,134,40,25,color);
+            var tile = Box(window,"Card",x,y,96,132,color);
+            Art(tile,entry.card.cardImage,0,0,90,126,used ? "#646173" : "#FFFFFF");
+            if (used || table)
+            {
+                var tag = Box(tile,"State",0,46,90,32,"#100B1AF5");
+                ui.Label(tag,used ? "Đã bỏ" : "Trên bàn",0,0,90,32,19,color);
+            }
         }
-        Box(window,"Rule",0,249,1750,2,"#976942");
-        ui.Label(window,"SỐ LÁ CHƯA LỘ THEO ĐIỂM",0,288,1600,49,27,Gold);
+        Box(window,"Rule",0,324,1750,2,"#976942");
+        ui.Label(window,"SỐ LÁ CHƯA LỘ THEO ĐIỂM",0,349,1600,42,26,Gold);
         for (int i=0;i<10;i++)
         {
             int value = i==0 ? 11 : i+1;
             string rank = i==0 ? "A" : value.ToString();
-            ui.Label(window,$"{rank}  <color=#FFD782><b>×{data.ByValue[value]}</b></color>",(i-4.5f)*165,354,155,64,34);
+            ui.Label(window,$"{rank}  <color=#FFD782><b>×{data.ByValue[value]}</b></color>",(i-4.5f)*165,393,155,50,32);
         }
-        ui.Label(window,"10 gồm cả J, Q, K      •      D  /  ESC   Đóng",0,439,1630,52,28,"#DCC5A9");
+        ui.Label(window,"10 gồm cả J, Q, K      •      D  /  ESC   Đóng",0,449,1630,52,28,"#DCC5A9");
     }
 
     internal static bool CloseIfOpen()
