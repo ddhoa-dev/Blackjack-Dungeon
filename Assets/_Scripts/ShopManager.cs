@@ -4,6 +4,8 @@ using TMPro;
 
 public class ShopManager : MonoBehaviour
 {
+    private const string GlassId = "spyglass";
+
     [Header("References")]
     public GameManager gameManager;
     public GameObject shopPanel;
@@ -35,6 +37,8 @@ public class ShopManager : MonoBehaviour
         gameManager.ProceedToNextLevel();
     }
 
+    private static bool IsGlass(ItemData item) => item != null && item.id == GlassId;
+
     void GenerateShopItems()
     {
         // 1. Xóa đồ cũ trong shop (nếu có)
@@ -56,19 +60,26 @@ public class ShopManager : MonoBehaviour
             }
         }
 
+        var hero = gameManager.GetCurrentHero();
+        bool isPain = hero != null && hero.passiveType == HeroPassiveType.DiscountSpyglass;
+        if (isPain && !shopStock.Exists(IsGlass))
+        {
+            // Chỉ thay một ô ngẫu nhiên khi thiếu Glass. Ô 0 dành cho Health Potion.
+            var glass = allPossibleItems.Find(IsGlass);
+            if (glass != null)
+                shopStock[Random.Range(1, shopStock.Count)] = glass;
+            else
+                Debug.LogWarning("ShopManager: Thiếu Glass (spyglass) trong allPossibleItems.");
+        }
+
         // 3. Sinh ra UI cho từng món
         foreach (ItemData item in shopStock)
         {
             GameObject slotObj = Instantiate(itemSlotPrefab, itemsContainer);
             ItemSlot slotScript = slotObj.GetComponent<ItemSlot>();
 
-            //XỬ LÝ GIÁ TIỀN CHO PAIN
-            ItemData itemDisplay = item; // Biến tạm
-
-            // Kiểm tra logic
-            if (gameManager.GetCurrentHero() != null &&
-                gameManager.GetCurrentHero().passiveType == HeroPassiveType.DiscountSpyglass &&
-                item.id == "spyglass") // Đảm bảo Item Kính soi của bạn có id là "spyglass"
+            ItemData itemDisplay = item;
+            if (isPain && IsGlass(item))
             {
                 // Clone ra item ảo để hiển thị giá giảm (tránh sửa vào file gốc)
                 itemDisplay = Instantiate(item);
