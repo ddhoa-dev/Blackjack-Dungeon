@@ -43,6 +43,11 @@ internal sealed class BattleUI
 
     internal void ShowBetting()
     {
+        if (gm.notificationText)
+        {
+            gm.notificationText.DOKill();
+            gm.notificationText.alpha = 0;
+        }
         ClearCards(gm.playerHandArea);
         ClearCards(gm.dealerHandArea);
         hiddenCard = null;
@@ -156,6 +161,8 @@ internal sealed class BattleUI
 
     internal void ShowCombatResult(CombatResolver.Result result, bool playerBusted)
     {
+        if (gm.betAmountText && result.Outcome != CombatResolver.Outcome.Push)
+            gm.betAmountText.text = "DMG: " + result.Damage;
         switch (result.Outcome)
         {
             case CombatResolver.Outcome.Win:
@@ -165,9 +172,7 @@ internal sealed class BattleUI
                 break;
             case CombatResolver.Outcome.Loss:
                 SfxManager.Play(playerBusted ? Sfx.Bust : result.Damage == 0 ? Sfx.Block : Sfx.Hurt);
-                Notify(gm.tempBlock > 0
-                    ? $"THUA! (ĐỠ {gm.tempBlock}) NHẬN {result.Damage} ST"
-                    : $"THUA! NHẬN {result.Damage} SÁT THƯƠNG");
+                Notify(result.Damage == 0 ? "ĐỠ TOÀN BỘ!" : $"THUA! NHẬN {result.Damage} SÁT THƯƠNG");
                 break;
             case CombatResolver.Outcome.Push:
                 SfxManager.Play(Sfx.Push);
@@ -193,7 +198,7 @@ internal sealed class BattleUI
     {
         SfxManager.Play(Sfx.Burn);
         Notify($"<color=red>THIÊU ĐỐT! (-{gm.burnDamageAmount} HP)</color>");
-        if (gm.notificationText) gm.notificationText.transform.DOShakePosition(0.5f, 10f);
+        if (CombatSettings.Shake && gm.notificationText) gm.notificationText.transform.DOShakePosition(0.5f, 10f);
     }
 
     internal void ShowGameOver()

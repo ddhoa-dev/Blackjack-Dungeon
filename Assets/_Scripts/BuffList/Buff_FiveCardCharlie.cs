@@ -28,8 +28,7 @@ public class Buff_FiveCardCharlie : BuffData
 
             // 4. Gọi GameManager xử lý thắng
             // Cần thêm hàm MultiplyTempDamage trong GameManager như bạn đã làm ở các bước trước
-            gm.MultiplyTempDamage(1 + bonus);
-            gm.ShowNotification($"NGŨ LINH! (x{1 + bonus} DMG)");
+            gm.MultiplyTempDamage(1 + bonus, buff: new RuntimeBuff(this, level));
 
             gm.isInstantWin = true; // Đánh dấu thắng ngay
 

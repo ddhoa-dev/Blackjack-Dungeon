@@ -69,7 +69,7 @@ public class BattleIntroUI : MonoBehaviour
         // Bước C: Rung màn hình cho kịch tính
         seq.AppendCallback(() =>
         {
-            transform.DOShakePosition(0.5f, 30f); // Rung cả cái panel
+            if (CombatSettings.Shake) transform.DOShakePosition(0.5f, 30f); // Rung cả cái panel
             // Ở đây có thể play âm thanh "BÙM" hoặc tiếng kiếm chém
         });
 

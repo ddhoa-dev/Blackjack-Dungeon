@@ -61,7 +61,7 @@ public class InventoryUI : MonoBehaviour
         }
     }
 
-    void CloseInventory()
+    internal void CloseInventory()
     {
         if (!isOpen) return;
         isOpen = false;

@@ -12,11 +12,6 @@ public class Ability_Slime : EnemyAbilityData
         int reducedAmount = Mathf.RoundToInt(rawDamage * damageReduction);
         int finalDamage = rawDamage - reducedAmount;
 
-        if (reducedAmount > 0)
-        {
-            gm.ShowNotification($"SLIME NHẦY NHỤA! GIẢM {reducedAmount} ST");
-        }
-
         return finalDamage;
     }
 

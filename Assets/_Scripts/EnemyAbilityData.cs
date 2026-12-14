@@ -33,6 +33,9 @@ public abstract class EnemyAbilityData : ScriptableObject
         return false;
     }
 
+    // Runs once at impact, including fast-forward.
+    public virtual void OnDamageResolved(GameManager gm, int damage) { }
+
     // Dùng cho Nhện: Gọi khi quái đánh trúng người chơi
     public virtual void OnEnemyDealsDamage(GameManager gm)
     {

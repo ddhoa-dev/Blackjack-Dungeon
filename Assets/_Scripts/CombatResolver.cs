@@ -41,9 +41,10 @@ internal static class CombatResolver
         return score;
     }
 
-    // Chỉ gọi một lần mỗi ván. Một số hook có hiệu ứng phụ, ví dụ Vampire hồi máu.
-    internal static Result Resolve(GameManager gm, EnemyAbilityData ability, bool playerBusted, bool isDouble)
+    // Resolve once. Playback reads the deltas without rolling again.
+    internal static Result Resolve(GameManager gm, EnemyAbilityData ability, bool playerBusted, bool isDouble, CombatEffectRecorder log = null)
     {
+        log ??= new CombatEffectRecorder();
         int playerScore = gm.CalculateScore(gm.playerHand);
         int dealerScore = gm.CalculateScore(gm.dealerHand);
 
@@ -53,39 +54,62 @@ internal static class CombatResolver
             {
                 bool blackjack = playerScore == 21 && gm.playerHand.Count == 2;
                 int damage = blackjack ? Mathf.RoundToInt(gm.currentBet * 1.5f) : gm.currentBet;
-                return new Result(Outcome.Win, PlayerDamage(gm, ability, damage, playerScore, isDouble), blackjack);
+                if (blackjack) log.Record(gm.currentBet, damage, "BLACKJACK");
+                return new Result(Outcome.Win, PlayerDamage(gm, ability, damage, playerScore, isDouble, log), blackjack);
             }
             if (playerScore == dealerScore) return new Result(Outcome.Push, 0);
         }
 
-        return new Result(Outcome.Loss, DealerDamage(gm, ability, dealerScore));
+        return new Result(Outcome.Loss, DealerDamage(gm, ability, dealerScore, log));
     }
 
-    private static int PlayerDamage(GameManager gm, EnemyAbilityData ability, int damage, int score, bool isDouble)
+    private static int PlayerDamage(GameManager gm, EnemyAbilityData ability, int damage, int score,
+        bool isDouble, CombatEffectRecorder log)
     {
-        damage = gm.player.CalculateFinalOutgoingDamage(damage, score, isDouble);
-        damage = ApplyMultiplier(damage, gm.tempDamageMultiplier);
+        damage = gm.player.CalculateFinalOutgoingDamage(damage, score, isDouble, log);
+        damage = gm.Modifiers.Apply(damage, gm.tempDamageMultiplier, log);
         foreach (var buff in gm.player.activeBuffs)
+        {
+            int before = damage;
             damage = buff.data.ModifyPlayerDamage(damage, gm, buff.level);
-
+            log.Record(before,damage,buff);
+        }
         if (ability != null)
         {
+            int before = damage;
             damage = ability.OnCalculateDamage(damage, score);
             damage = ability.OnModifyIncomingDamage(damage, gm);
+            EnemyStep(gm,ability,log,before,damage);
         }
         return damage;
     }
 
-    private static int DealerDamage(GameManager gm, EnemyAbilityData ability, int score)
+    private static int DealerDamage(GameManager gm, EnemyAbilityData ability, int score, CombatEffectRecorder log)
     {
-        int damage = gm.player.CalculateFinalIncomingDamage(gm.currentBet, score);
-        damage = ApplyMultiplier(damage, gm.tempDamageMultiplier);
-        if (gm.tempBlock > 0) damage = Mathf.Max(0, damage - gm.tempBlock);
-        return ability != null ? ability.OnModifyOutgoingDamage(damage, gm) : damage;
+        int damage = gm.player.CalculateFinalIncomingDamage(gm.currentBet, score, log);
+        damage = gm.Modifiers.Apply(damage, gm.tempDamageMultiplier, log);
+        if (gm.tempBlock > 0)
+        {
+            int before = damage;
+            damage = Mathf.Max(0, damage - gm.tempBlock);
+            var shield = gm.Modifiers.Shield;
+            log.Record(before,damage,shield ? shield.itemName : "Lá chắn", shield ? shield.icon : null);
+        }
+        if (ability == null) return damage;
+        int final = ability.OnModifyOutgoingDamage(damage, gm);
+        EnemyStep(gm,ability,log,damage,final);
+        return final;
     }
 
-    private static int ApplyMultiplier(int damage, float multiplier)
+    private static void EnemyStep(GameManager gm, EnemyAbilityData ability, CombatEffectRecorder log, int before, int after)
     {
-        return multiplier > 1f ? Mathf.RoundToInt(damage * multiplier) : damage;
+        string title = ability switch {
+            Ability_Vampire => "Hút máu",
+            Ability_Skeleton => "Cú đánh tử thần",
+            Ability_Slime => "Da nhớt",
+            Ability_IronDefense => "Giáp sắt",
+            _ => "Nội tại địch"
+        };
+        log.Record(before,after,title,gm.enemy.portraitImage ? gm.enemy.portraitImage.sprite : null,enemy:true);
     }
 }

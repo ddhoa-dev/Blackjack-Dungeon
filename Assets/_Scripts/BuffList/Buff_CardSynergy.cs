@@ -53,9 +53,6 @@ public class Buff_CardSynergy : BuffData
             float totalBonusPercent = matchingCardsCount * percentPerCard;
             int bonusDamage = Mathf.RoundToInt(finalDamage * totalBonusPercent);
 
-            // Hiển thị thông báo cho ngầu
-            gm.ShowNotification($"CỘNG HƯỞNG: +{bonusDamage} DMG ({matchingCardsCount} LÁ)");
-
             return finalDamage + bonusDamage;
         }
 

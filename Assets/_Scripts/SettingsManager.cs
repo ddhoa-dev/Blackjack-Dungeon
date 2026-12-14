@@ -19,6 +19,7 @@ public class SettingsManager : MonoBehaviour
     private void Start()
     {
         settingsPanel.SetActive(false);
+        CombatSettings.Bind(settingsPanel);
         var audio = AudioManager.instance;
         if (!audio) return;
 
@@ -95,6 +96,7 @@ public class SettingsManager : MonoBehaviour
     {
         if (!isPaused) return;
         isPaused = false;
+        PlayerPrefs.Save();
         settingsPanel.SetActive(false);
         backdrop.SetActive(false);
         Time.timeScale = previousTimeScale;

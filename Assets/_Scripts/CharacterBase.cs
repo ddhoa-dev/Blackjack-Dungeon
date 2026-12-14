@@ -134,22 +134,32 @@ public class CharacterBase : MonoBehaviour
     }
 
     // --- LOGIC TÍNH TOÁN SÁT THƯƠNG ---
-    public int CalculateFinalOutgoingDamage(int baseDamage, int myScore, bool isDouble)
+    public int CalculateFinalOutgoingDamage(int baseDamage, int myScore, bool isDouble) =>
+        CalculateFinalOutgoingDamage(baseDamage, myScore, isDouble, null);
+
+    internal int CalculateFinalOutgoingDamage(int baseDamage, int myScore, bool isDouble, CombatEffectRecorder log)
     {
         int finalDmg = baseDamage;
         foreach (var b in activeBuffs)
         {
+            int previous = finalDmg;
             finalDmg = b.data.OnCalculateOutgoingDamage(finalDmg, myScore, isDouble, b.level);
+            log?.Record(previous, finalDmg, b);
         }
         return finalDmg;
     }
 
-    public int CalculateFinalIncomingDamage(int incomingDamage, int enemyScore)
+    public int CalculateFinalIncomingDamage(int incomingDamage, int enemyScore) =>
+        CalculateFinalIncomingDamage(incomingDamage, enemyScore, null);
+
+    internal int CalculateFinalIncomingDamage(int incomingDamage, int enemyScore, CombatEffectRecorder log)
     {
         int finalDmg = incomingDamage;
         foreach (var b in activeBuffs)
         {
+            int previous = finalDmg;
             finalDmg = b.data.OnCalculateIncomingDamage(finalDmg, enemyScore, b.level);
+            log?.Record(previous, finalDmg, b);
         }
         return finalDmg;
     }
@@ -160,7 +170,7 @@ public class CharacterBase : MonoBehaviour
         currentHP -= damage;
         if (currentHP < 0) currentHP = 0;
         UpdateUI();
-        if (hpText) hpText.transform.DOShakePosition(0.5f, 10f);
+        if (hpText && damage > 0 && CombatSettings.Shake) hpText.transform.DOShakePosition(0.5f, 10f);
         if (hpBarFill) hpBarFill.transform.DOPunchScale(Vector3.one * 0.1f, 0.2f);
     }
 

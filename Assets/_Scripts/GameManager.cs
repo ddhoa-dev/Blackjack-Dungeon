@@ -96,6 +96,8 @@ public class GameManager : MonoBehaviour
     public int currentBet = 0;
     public int currentLevel = 1;
 
+    internal readonly RoundModifiers Modifiers = new RoundModifiers();
+    internal CombatAnimationController Animation { get; private set; }
     private HeroData currentHero;
     private BattleUI ui;
     private RoundController round;
@@ -105,6 +107,7 @@ public class GameManager : MonoBehaviour
     private void Start()
     {
         ui = new BattleUI(this);
+        Animation = new CombatAnimationController(this);
         round = new RoundController(this, ui);
         buffs = new BuffSelectionManager(this);
         levels = new LevelManager(this, ui, round, buffs);
@@ -120,6 +123,7 @@ public class GameManager : MonoBehaviour
             player.AddOrUpgradeBuff(currentHero.startingBuff);
 
         if (buffSelectionPanel) buffSelectionPanel.SetActive(false);
+        Animation.Init();
         levels.StartLevel();
     }
 
@@ -150,8 +154,14 @@ public class GameManager : MonoBehaviour
 
     public void ResolveCombat(bool playerBusted)
     {
-        if (round.TryResolve(playerBusted))
-            StartCoroutine(levels.EndTurnSequence());
+        if (round.TryResolve(playerBusted, out var result, out var log))
+            StartCoroutine(PlayResolution(result, log, playerBusted));
+    }
+
+    private System.Collections.IEnumerator PlayResolution(CombatResolver.Result result, CombatEffectRecorder log, bool busted)
+    {
+        yield return Animation.Play(result, log, busted, () => round.ApplyImpact(result, busted));
+        yield return levels.EndTurnSequence();
     }
 
     public void OnRerollBuffsPressed() => buffs.Reroll();
@@ -201,14 +211,16 @@ public class GameManager : MonoBehaviour
         ShowNotification($"UỐNG THUỐC {potion} ({amount:+0;-0;0})");
     }
 
-    public void MultiplyTempDamage(float multiplier)
+    public void MultiplyTempDamage(float multiplier, ItemData item = null, RuntimeBuff buff = null)
     {
         tempDamageMultiplier *= multiplier;
-        ShowNotification($"RAGE MODE: DMG x{tempDamageMultiplier}");
+        Modifiers.Add(tempDamageMultiplier,item,buff);
+        if (item) ShowNotification($"{item.itemName}  x{tempDamageMultiplier}");
     }
 
-    public void AddTempBlock(int amount)
+    public void AddTempBlock(int amount, ItemData source = null)
     {
+        Modifiers.Shield = source;
         tempBlock += amount;
         ShowNotification($"ĐÃ BẬT KHIÊN ({amount} GIÁP)");
     }

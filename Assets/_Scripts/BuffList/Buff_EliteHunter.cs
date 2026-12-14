@@ -24,8 +24,6 @@ public class Buff_EliteHunter : BuffData
             // 2. Thưởng tiền
             gm.player.AddGold(amount);
 
-            // 3. Thông báo
-            gm.ShowNotification($"SĂN ELITE THÀNH CÔNG! (+{amount}G)");
         }
     }
 }

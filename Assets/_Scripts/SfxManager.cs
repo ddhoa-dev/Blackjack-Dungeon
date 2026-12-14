@@ -71,7 +71,12 @@ public sealed class SfxManager
         clickPending = false;
     }
 
-    private void PlayCue(Sfx sound)
+    internal static void Combo(Sfx sound, int index)
+    {
+        if (AudioManager.instance) AudioManager.instance.Effects.PlayCue(sound, 1f + Mathf.Clamp(index, 0, 4) * .1f);
+    }
+
+    private void PlayCue(Sfx sound, float pitch = 0f)
     {
         if (volume <= 0f || !lookup.TryGetValue(sound, out var cue)) return;
         if (sound != Sfx.Hover) lastActionFrame = Time.frameCount;
@@ -96,7 +101,7 @@ public sealed class SfxManager
         var voice = voices[cursor];
         cursor = (cursor + 1) % voices.Length;
         if (voice.isPlaying) voice.Stop();
-        voice.pitch = 1f + ((float)random.NextDouble() * 2f - 1f) * cue.pitchVariation;
+        voice.pitch = pitch > 0 ? pitch : 1f + ((float)random.NextDouble() * 2f - 1f) * cue.pitchVariation;
         voice.PlayOneShot(clip, cue.gain);
     }
 }

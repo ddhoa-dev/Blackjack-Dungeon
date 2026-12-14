@@ -7,7 +7,7 @@ public class Item_Shield : ItemData
 
     public override bool OnUse(GameManager gm)
     {
-        gm.AddTempBlock(blockAmount);
+        gm.AddTempBlock(blockAmount, this);
         return true;
     }
 }

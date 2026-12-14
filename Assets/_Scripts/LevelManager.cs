@@ -9,6 +9,8 @@ internal sealed class LevelManager
     private readonly RoundController round;
     private readonly BuffSelectionManager buffs;
     private EnemyData enemy;
+    private RuntimeBuff healingBuff;
+    private int healed;
 
     internal LevelManager(GameManager gm, BattleUI ui, RoundController round, BuffSelectionManager buffs)
     {
@@ -43,8 +45,18 @@ internal sealed class LevelManager
         float multiplier = Mathf.Pow(1.1f, gm.currentLevel - 1);
         gm.enemy.Initialize(Mathf.RoundToInt(enemy.baseHP * multiplier));
         ui.ShowEnemy(enemy);
+        healingBuff = null;
+        healed = 0;
         foreach (var buff in gm.player.activeBuffs)
+        {
+            int hp = gm.player.CurrentHP;
             buff.data.OnLevelStart(gm, buff.level);
+            if (gm.player.CurrentHP > hp)
+            {
+                healingBuff = buff;
+                healed = gm.player.CurrentHP-hp;
+            }
+        }
 
         var hero = gm.GetCurrentHero();
         if (gm.eliteEnemiesList.Contains(enemy) && gm.battleIntroUI && hero != null)
@@ -61,6 +73,7 @@ internal sealed class LevelManager
     private void OnIntroFinished()
     {
         round.ShowBettingPhase();
+        if (healingBuff != null) gm.Animation.Reward(healingBuff, healed, 0);
         if (gm.notificationText) gm.notificationText.alpha = 0f;
     }
 
@@ -90,7 +103,7 @@ internal sealed class LevelManager
         }
         else if (gm.enemy.CurrentHP > 0 || (enemy.abilityLogic != null && enemy.abilityLogic.OnTryRevive(gm)))
         {
-            gm.After(2f, round.ShowBettingPhase);
+            gm.After(.95f / CombatSettings.Speed, round.ShowBettingPhase);
         }
         else
         {
@@ -104,7 +117,11 @@ internal sealed class LevelManager
         gm.player.AddGold(reward);
         SfxManager.Play(Sfx.Victory);
         foreach (var buff in gm.player.activeBuffs)
+        {
+            int gold = gm.player.currentGold;
             buff.data.OnEnemyKilled(gm, enemy, buff.level);
+            gm.Animation.Reward(buff, 0, gm.player.currentGold-gold);
+        }
         ui.Notify($"ĐỊCH ĐÃ BẠI! (+{reward} Vàng)");
 
         var hero = gm.GetCurrentHero();

@@ -35,9 +35,6 @@ public class Buff_HitOrMiss : BuffData
         {
             int bonus = Mathf.RoundToInt(finalDamage * dmgBonus[tierIndex]);
 
-            // Gọi thông báo lên màn hình
-            if (gm != null) gm.UpdateResultText($"MAY MẮN! +{bonus} DMG");
-
             return finalDamage + bonus;
         }
 
@@ -46,8 +43,6 @@ public class Buff_HitOrMiss : BuffData
         else if (Random.value < failRates[tierIndex])
         {
             int penalty = Mathf.RoundToInt(finalDamage * dmgPenalty[tierIndex]);
-
-            if (gm != null) gm.UpdateResultText($"XUI XẺO... -{penalty} DMG");
 
             return finalDamage - penalty;
         }

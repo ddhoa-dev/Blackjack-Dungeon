@@ -3,7 +3,7 @@ using System.Collections.Generic;
 // Quản lý đúng một ván từ đặt cược đến khi trả bài vào discard pile.
 internal sealed class RoundController
 {
-    private enum Phase { Inactive, Betting, Player, Dealer, Resolving }
+    private enum Phase { Inactive, Betting, Player, Dealer, Resolving, Impact }
 
     private readonly GameManager gm;
     private readonly BattleUI ui;
@@ -63,6 +63,7 @@ internal sealed class RoundController
 
         gm.tempScoreBonus = 0;
         gm.tempDamageMultiplier = 1f;
+        gm.Modifiers.Clear();
         gm.tempBlock = 0;
         gm.hasPlayerHit = false;
         // Mở nút trước khi áp dụng Silence Lock và các hiệu ứng đầu ván.
@@ -206,13 +207,23 @@ internal sealed class RoundController
         gm.ResolveCombat(false);
     }
 
-    internal bool TryResolve(bool playerBusted)
+    internal bool TryResolve(bool playerBusted, out CombatResolver.Result result, out CombatEffectRecorder log)
     {
+        result = default;
+        log = null;
         if (!IsPlayerTurn && phase != Phase.Dealer) return false;
         phase = Phase.Resolving;
         ui.LockActions();
 
-        var result = CombatResolver.Resolve(gm, ability, playerBusted, doubled);
+        log = new CombatEffectRecorder();
+        result = CombatResolver.Resolve(gm, ability, playerBusted, doubled, log);
+        return true;
+    }
+
+    internal void ApplyImpact(CombatResolver.Result result, bool playerBusted)
+    {
+        if (phase != Phase.Resolving) return;
+        phase = Phase.Impact;
         ui.ShowCombatResult(result, playerBusted);
         if (result.Outcome == CombatResolver.Outcome.Win)
         {
@@ -220,13 +231,13 @@ internal sealed class RoundController
         }
         else if (result.Outcome == CombatResolver.Outcome.Loss)
         {
+            if (ability != null) ability.OnDamageResolved(gm, result.Damage);
             gm.player.TakeDamage(result.Damage);
             if (result.Damage > 0 && ability != null) ability.OnEnemyDealsDamage(gm);
         }
 
         gm.playerDeck.AddToDiscardPile(gm.playerHand);
         gm.enemyDeck.AddToDiscardPile(gm.dealerHand);
-        return true;
     }
 
     internal void RedrawPlayerHand()

@@ -18,7 +18,6 @@ public class Ability_Skeleton : EnemyAbilityData
         if (score >= 17)
         {
             int bonus = Mathf.RoundToInt(finalDamage * 0.5f);
-            gm.ShowNotification($"CÚ ĐÁNH TỬ THẦN! (+{bonus} DMG)");
             return finalDamage + bonus;
         }
 
