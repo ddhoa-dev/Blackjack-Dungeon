@@ -61,6 +61,7 @@ public class GameManager : MonoBehaviour
     public TextMeshProUGUI levelText;
     public TextMeshProUGUI notificationText;
     public Image heroPortraitUI;
+    public BuffTheme buffTheme = new BuffTheme();
 
     [Header("UI Nút Bấm & Panel")]
     public GameObject bettingPanel;

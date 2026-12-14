@@ -2,15 +2,18 @@ using System;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 public sealed class BuffIconUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     internal Action ShowTip, HideTip;
-    private Tween delay;
+    private Tween delay, animationTween;
 
     public void OnPointerEnter(PointerEventData e)
     {
-        Scale(1.1f);
+        var button = GetComponent<Button>();
+        if (!button.IsInteractable()) return;
+        Scale(ShowTip == null ? 1.06f : 1.015f);
         if (ShowTip != null)
             delay = DOVirtual.DelayedCall(.15f, () => ShowTip?.Invoke());
     }
@@ -24,21 +27,21 @@ public sealed class BuffIconUI : MonoBehaviour, IPointerEnterHandler, IPointerEx
 
     private void Scale(float target)
     {
-        transform.DOKill();
-        transform.DOScale(target, .13f).SetUpdate(true);
+        animationTween?.Kill();
+        animationTween = transform.DOScale(target, .13f).SetUpdate(true);
     }
 
     internal void Pulse(bool upgrade)
     {
-        transform.DOKill();
-        transform.localScale = Vector3.one * (upgrade ? 1.32f : .3f);
-        transform.DOScale(1, .38f).SetEase(Ease.OutBack);
+        animationTween?.Kill();
+        transform.localScale = Vector3.one;
+        animationTween = transform.DOPunchScale(Vector3.one * (upgrade ? .055f : .035f), .38f, 2);
     }
 
     private void OnDisable()
     {
         delay?.Kill();
-        transform.DOKill();
+        animationTween?.Kill();
         transform.localScale = Vector3.one;
     }
 }

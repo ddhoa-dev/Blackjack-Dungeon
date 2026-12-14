@@ -19,7 +19,6 @@ internal sealed class RoundController
 
     internal bool IsPlayerTurn => phase == Phase.Player;
     internal bool CanInspectBuffs => phase == Phase.Betting || IsPlayerTurn;
-    internal bool IsDealerTurn => phase == Phase.Dealer;
 
     internal void PrepareLevel(EnemyAbilityData enemyAbility)
     {

@@ -3,6 +3,12 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Events;
 
+[System.Serializable]
+public sealed class BuffTheme
+{
+    public Sprite window, knight, portrait, slot, close, leather, banner;
+}
+
 // All dimensions use the Canvas Scaler reference resolution.
 internal sealed class BuffView
 {
@@ -10,7 +16,20 @@ internal sealed class BuffView
     internal static readonly string[] Rank = { "", "I", "II", "III" };
     internal static readonly string[] Metal = { "", "#CA8751", "#BBC7D5", "#F4C65D" };
     private readonly TMP_FontAsset font;
-    internal BuffView(TMP_FontAsset font) => this.font = font;
+    internal readonly BuffTheme Theme;
+    internal BuffView(TMP_FontAsset font, BuffTheme theme)
+    {
+        this.font = font;
+        Theme = theme ?? new BuffTheme();
+    }
+
+    internal static RectTransform Art(Transform parent, Sprite sprite, float x, float y, float w, float h,
+        string tint = "#FFFFFF")
+    {
+        var r = Box(parent, sprite ? sprite.name : "Decoration",x,y,w,h,sprite ? tint : "#00000000");
+        r.GetComponent<Image>().sprite = sprite;
+        return r;
+    }
 
     internal static Color Tint(string hex)
     {
@@ -62,11 +81,11 @@ internal sealed class BuffView
     {
         var img = r.GetComponent<Image>();
         img.raycastTarget = true;
-        var b = r.gameObject.AddComponent<Button>();
+        var b = r.GetComponent<Button>() ?? r.gameObject.AddComponent<Button>();
         b.targetGraphic = img;
         b.navigation = new Navigation { mode = Navigation.Mode.None };
         b.onClick.AddListener(click);
-        r.gameObject.AddComponent<ButtonSfx>();
+        if (!r.GetComponent<ButtonSfx>()) r.gameObject.AddComponent<ButtonSfx>();
     }
 
     internal BuffIconUI Icon(Transform parent, RuntimeBuff buff, float x, float y, float size, UnityAction click)
@@ -84,6 +103,7 @@ internal sealed class BuffView
         var art = Box(r,"Icon",0,0,size-12,size-12,"#FFFFFF").GetComponent<Image>();
         art.sprite = buff.data.icon;
         art.preserveAspect = true;
+        Art(r,Theme.slot,0,0,size-4,size-4);
         var badge = Box(r,"Rank",size/2-14,size/2-10,40,32,metal);
         Label(badge,"<b>"+Rank[buff.level]+"</b>",0,0,39,32,24,Ink);
         return r.gameObject.AddComponent<BuffIconUI>();

@@ -1655,7 +1655,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 500
+  m_text: 100
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -2521,7 +2521,7 @@ GameObject:
   - component: {fileID: 474345413}
   - component: {fileID: 474345412}
   m_Layer: 5
-  m_Name: 10
+  m_Name: 5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2598,7 +2598,7 @@ MonoBehaviour:
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 10
+          m_IntArgument: 5
           m_FloatArgument: 0
           m_StringArgument: 
           m_BoolArgument: 0
@@ -4331,7 +4331,7 @@ GameObject:
   - component: {fileID: 1087188078}
   - component: {fileID: 1087188077}
   m_Layer: 5
-  m_Name: 50
+  m_Name: 10
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4408,7 +4408,7 @@ MonoBehaviour:
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 50
+          m_IntArgument: 10
           m_FloatArgument: 0
           m_StringArgument: 
           m_BoolArgument: 0
@@ -4638,7 +4638,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -4836,9 +4836,9 @@ RectTransform:
   - {fileID: 195290556}
   - {fileID: 27100923}
   - {fileID: 547325818}
+  - {fileID: 1863149537}
   - {fileID: 1603457732}
   - {fileID: 1174764761}
-  - {fileID: 1863149537}
   - {fileID: 1759346399}
   - {fileID: 689751429}
   - {fileID: 1400607390}
@@ -5655,7 +5655,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 10
+  m_text: 5
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -6026,7 +6026,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 50
+  m_text: 10
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -6253,7 +6253,7 @@ GameObject:
   - component: {fileID: 1609759151}
   - component: {fileID: 1609759150}
   m_Layer: 5
-  m_Name: 100
+  m_Name: 50
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6330,7 +6330,7 @@ MonoBehaviour:
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 100
+          m_IntArgument: 50
           m_FloatArgument: 0
           m_StringArgument: 
           m_BoolArgument: 0
@@ -7596,7 +7596,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 100
+  m_text: 50
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -7758,6 +7758,14 @@ MonoBehaviour:
   levelText: {fileID: 1117805353}
   notificationText: {fileID: 452856297}
   heroPortraitUI: {fileID: 1603457733}
+  buffTheme:
+    window: {fileID: 21300000, guid: 7eb9b9f702183b9459164ea2894fda6f, type: 3}
+    knight: {fileID: 21300000, guid: 93462bce95c35434b84fceca9d9150eb, type: 3}
+    portrait: {fileID: -4460642714257961783, guid: d6f84cea2c12e2942b6b799c1ab582be, type: 3}
+    slot: {fileID: 21300000, guid: 2c4a33bc814c7e9469d88822115edfa5, type: 3}
+    close: {fileID: 21300000, guid: 9a43ce2f63eaa854c98daae97827b4c9, type: 3}
+    leather: {fileID: 21300000, guid: c9b00ab864b403f45afb81839c9a68d5, type: 3}
+    banner: {fileID: 21300000, guid: 7ed57d01303a580419ef288f356f7708, type: 3}
   bettingPanel: {fileID: 1657607086}
   gameplayPanel: {fileID: 217424795}
   hitButton: {fileID: 2026604544}
@@ -7771,7 +7779,7 @@ MonoBehaviour:
   - {fileID: 1087188077}
   - {fileID: 1609759150}
   - {fileID: 2144105959}
-  betValues: 010000000a0000003200000064000000f4010000
+  betValues: 01000000050000000a0000003200000064000000
   enemyTooltipTrigger: {fileID: 1378999128}
   tempScoreBonus: 0
   tempDamageMultiplier: 1
@@ -8603,7 +8611,7 @@ GameObject:
   - component: {fileID: 2144105960}
   - component: {fileID: 2144105959}
   m_Layer: 5
-  m_Name: 500
+  m_Name: 100
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8680,7 +8688,7 @@ MonoBehaviour:
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 500
+          m_IntArgument: 100
           m_FloatArgument: 0
           m_StringArgument: 
           m_BoolArgument: 0
