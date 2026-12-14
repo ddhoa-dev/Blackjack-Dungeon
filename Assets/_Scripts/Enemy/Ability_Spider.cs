@@ -23,6 +23,7 @@ public class Ability_Spider : EnemyAbilityData
         {
             int dmg = gm.poisonStacks * poisonDmgPerStack;
             gm.player.TakeDamage(dmg);
+            SfxManager.Play(Sfx.Poison);
             gm.ShowNotification($"<color=purple>ĐỘC RÚT MÁU: -{dmg} HP</color>");
         }
     }

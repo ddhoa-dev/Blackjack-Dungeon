@@ -1,24 +1,18 @@
 using UnityEngine;
-using UnityEngine.UI;
-using UnityEngine.SceneManagement;
 
+// Giữ callback cho các nút chọn Hero trực tiếp từ phiên bản cũ.
 public class HeroSelector : MonoBehaviour
 {
-    public HeroData heroData; // Kéo file HeroData vào đây
+    public HeroData heroData;
 
     public void OnClickSelectHero()
     {
-        if (GameDataHolder.Instance != null)
-        {
-            GameDataHolder.Instance.selectedHero = heroData;
-            Debug.Log($"Đã chọn: {heroData.heroName}");
-
-            // Chuyển sang Scene Game ngay lập tức
-            SceneManager.LoadScene("GameplayScene");
-        }
-        else
+        if (GameDataHolder.Instance == null)
         {
             Debug.LogError("Thiếu GameDataHolder trong Scene!");
+            return;
         }
+
+        HeroSelectionManager.StartGame(heroData);
     }
 }

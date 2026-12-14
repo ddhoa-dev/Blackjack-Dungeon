@@ -88,7 +88,11 @@ public class BattleIntroUI : MonoBehaviour
     // Hàm tiện ích để phát âm thanh
     void PlaySFX(AudioClip clip)
     {
-        if (clip != null && audioSource != null)
+        if (AudioManager.instance)
+        {
+            SfxManager.Play(Sfx.Elite);
+        }
+        else if (clip != null && audioSource != null)
         {
             audioSource.PlayOneShot(clip); // Dùng PlayOneShot để âm thanh chồng lên nhau được
         }

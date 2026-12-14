@@ -2,6 +2,8 @@ using UnityEngine;
 
 public abstract class BuffData : ScriptableObject
 {
+    internal const int MaxLevel = 3;
+
     [Header("Thông tin chung")]
     public string id;
     public string buffName;
@@ -21,7 +23,7 @@ public abstract class BuffData : ScriptableObject
     public virtual void ApplyStatModifiers(CharacterBase character, int level) { }
 
     // Dùng cho buff "Ngũ Linh"
-    // Hàm này sẽ được GameManager gọi ngay sau khi rút bài (OnHitPressed)
+    // Chạy sau mỗi lá HIT hợp lệ, kể cả lá rút thêm từ Hypno.
     public virtual void OnPostPlayerHit(GameManager gm, int level) { }
     public virtual int ModifyPlayerDamage(int finalDamage, GameManager gm, int level) { return finalDamage; }
     // Tham số: gm (để truy cập player/enemy), enemyData (để biết quái nào vừa chết)

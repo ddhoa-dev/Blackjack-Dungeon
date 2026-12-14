@@ -42,6 +42,7 @@ public class CharacterBase : MonoBehaviour
     public int currentGold = 0;
 
     public List<RuntimeBuff> activeBuffs = new List<RuntimeBuff>();
+    public event System.Action<RuntimeBuff> BuffChanged;
 
     public int CurrentHP => currentHP;
 
@@ -77,10 +78,11 @@ public class CharacterBase : MonoBehaviour
     public void AddOrUpgradeBuff(BuffData buffData)
     {
         RuntimeBuff existing = activeBuffs.Find(b => b.data.id == buffData.id);
+        if (existing != null && existing.level >= BuffData.MaxLevel) return;
 
         if (existing != null)
         {
-            if (existing.level < 3)
+            if (existing.level < BuffData.MaxLevel)
             {
                 existing.level++;
                 Debug.Log($"Nâng cấp {buffData.buffName} lên cấp {existing.level}");
@@ -108,11 +110,13 @@ public class CharacterBase : MonoBehaviour
             }
 
             activeBuffs.Add(newBuff);
+            existing = newBuff;
             Debug.Log($"Nhận mới {buffData.buffName} cấp 1");
         }
 
         // [QUAN TRỌNG] Tính lại chỉ số sau khi thay đổi buff
         RecalculateStats();
+        BuffChanged?.Invoke(existing);
     }
 
     public int GetBuffLevel(BuffData buffData)

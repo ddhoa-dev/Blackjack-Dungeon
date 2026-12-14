@@ -1,79 +1,113 @@
+using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
-using UnityEngine.SceneManagement; // Cần cái này để chuyển cảnh
 
 public class SettingsManager : MonoBehaviour
 {
-    [Header("UI References")]
-    public GameObject settingsPanel; // Kéo cái Panel vào đây
-    public Slider volumeSlider;      // Kéo cái Slider vào đây
+    public GameObject settingsPanel;
+    public Slider volumeSlider;
+    public Slider musicSlider;
+    public Slider sfxSlider;
+    public string mainMenuSceneName = "MainMenu";
 
-    [Header("Scene Config")]
-    public string mainMenuSceneName = "MainMenu"; // Tên màn hình Menu chính của bạn
+    private bool isPaused;
+    private float previousTimeScale;
+    private float nextPreview;
+    private GameObject backdrop;
 
-    private bool isPaused = false;
-
-    void Start()
+    private void Start()
     {
-        // 1. Ẩn menu lúc đầu
-        if (settingsPanel) settingsPanel.SetActive(false);
+        settingsPanel.SetActive(false);
+        var audio = AudioManager.instance;
+        if (!audio) return;
 
-        // 2. Cài đặt Slider theo âm lượng hiện tại
-        if (volumeSlider)
-        {
-            volumeSlider.value = AudioListener.volume;
-            // Gán sự kiện khi kéo thanh slider
-            volumeSlider.onValueChanged.AddListener(SetVolume);
-        }
+        Bind(volumeSlider, "Master", audio.MasterVolume, SetVolume);
+        Bind(musicSlider, "Music", audio.MusicVolume, audio.SetVolume);
+        Bind(sfxSlider, "SFX", audio.SfxVolume, SetSfxVolume);
     }
 
-    void Update()
+    private static void Bind(Slider slider, string title, float initial, System.Action<float> apply)
     {
-        // 3. Bắt sự kiện ấn ESC
-        if (Input.GetKeyDown(KeyCode.Escape))
+        var label = slider.GetComponentInChildren<TextMeshProUGUI>(true);
+        void Refresh(float value)
         {
-            TogglePauseMenu();
+            if (label) label.text = $"{title}  <color=#FFDA8B><size=80%>{Mathf.RoundToInt(value * 100)}%</size></color>";
+        }
+
+        slider.SetValueWithoutNotify(initial);
+        Refresh(initial);
+        slider.onValueChanged.AddListener(value =>
+        {
+            apply(value);
+            Refresh(value);
+        });
+    }
+
+    private void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.Escape) && !BuffHUD.CloseIfOpen()) TogglePauseMenu();
+    }
+
+    public void SetVolume(float volume) => AudioManager.instance.SetMasterVolume(volume);
+
+    private void SetSfxVolume(float value)
+    {
+        AudioManager.instance.SetSfxVolume(value);
+        if (value > 0 && Time.unscaledTime >= nextPreview)
+        {
+            nextPreview = Time.unscaledTime + 0.15f;
+            SfxManager.Play(Sfx.Chip);
         }
     }
 
     public void TogglePauseMenu()
     {
-        isPaused = !isPaused;
+        if (isPaused)
+        {
+            Close();
+            return;
+        }
 
-        if (settingsPanel) settingsPanel.SetActive(isPaused);
-
-        // [TÙY CHỌN] Ngưng đọng thời gian khi mở menu
-        // Nếu muốn game dừng hẳn:
-        Time.timeScale = isPaused ? 0f : 1f;
-
-        // Hiện/Ẩn con trỏ chuột (nếu game FPS/TPS đang ẩn chuột)
-        // Cursor.visible = isPaused;
-        // Cursor.lockState = isPaused ? CursorLockMode.None : CursorLockMode.Locked;
+        // Chặn click xuyên xuống bàn cược khi Time.timeScale bằng 0.
+        if (!backdrop)
+        {
+            backdrop = new GameObject("SettingsBackdrop", typeof(RectTransform), typeof(Image));
+            var rect = (RectTransform)backdrop.transform;
+            rect.SetParent(settingsPanel.transform.parent, false);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            backdrop.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.55f);
+        }
+        backdrop.transform.SetAsLastSibling();
+        settingsPanel.transform.SetAsLastSibling();
+        backdrop.SetActive(true);
+        settingsPanel.SetActive(true);
+        previousTimeScale = Time.timeScale;
+        Time.timeScale = 0f;
+        isPaused = true;
+        SfxManager.Play(Sfx.Click);
     }
 
-    // Hàm chỉnh âm lượng (Gán vào Slider)
-    public void SetVolume(float volume)
+    private void Close()
     {
-        AudioListener.volume = volume; // Chỉnh âm lượng toàn cục (0.0 đến 1.0)
+        if (!isPaused) return;
+        isPaused = false;
+        settingsPanel.SetActive(false);
+        backdrop.SetActive(false);
+        Time.timeScale = previousTimeScale;
+        if (AudioManager.instance) AudioManager.instance.SaveSettings();
+        SfxManager.Play(Sfx.Click);
     }
 
-    // Hàm về Menu chính (Gán vào Nút)
     public void ReturnToMainMenu()
     {
-        Time.timeScale = 1f; // Đảm bảo trả lại thời gian
-
-        // Lấy tên scene hiện tại
-        string currentScene = SceneManager.GetActiveScene().name;
-
-        // Nếu đang chơi game (khác scene MainMenu) -> Load về Menu
-        if (currentScene != mainMenuSceneName)
+        Close();
+        if (SceneManager.GetActiveScene().name != mainMenuSceneName)
         {
+            Time.timeScale = 1f;
             SceneManager.LoadScene(mainMenuSceneName);
-        }
-        // Nếu đang ở MainMenu rồi -> Chỉ cần tắt bảng Setting đi
-        else
-        {
-            TogglePauseMenu();
         }
     }
 }

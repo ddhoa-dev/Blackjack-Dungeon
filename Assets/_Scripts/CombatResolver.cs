@@ -1,0 +1,91 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+internal static class CombatResolver
+{
+    internal enum Outcome { Win, Loss, Push }
+
+    internal readonly struct Result
+    {
+        public readonly Outcome Outcome;
+        public readonly int Damage;
+        public readonly bool Blackjack;
+
+        public Result(Outcome outcome, int damage, bool blackjack = false)
+        {
+            Outcome = outcome;
+            Damage = damage;
+            Blackjack = blackjack;
+        }
+    }
+
+    internal static int CalculateScore(IReadOnlyList<CardData> hand, int bonus, EnemyAbilityData dealerAbility)
+    {
+        int score = 0;
+        int aces = 0;
+        for (int i = 0; i < hand.Count; i++)
+        {
+            CardData card = hand[i];
+            score += card.value;
+            if (card.cardName.Contains("Ace") || card.value == 11) aces++;
+        }
+
+        // Giữ thứ tự cộng điểm của Hero, Item và Dealer trước khi hạ Ace từ 11 xuống 1.
+        score += bonus;
+        if (dealerAbility != null) score += dealerAbility.OnCalculateScoreBonus(score);
+        while (score > 21 && aces > 0)
+        {
+            score -= 10;
+            aces--;
+        }
+        return score;
+    }
+
+    // Chỉ gọi một lần mỗi ván. Một số hook có hiệu ứng phụ, ví dụ Vampire hồi máu.
+    internal static Result Resolve(GameManager gm, EnemyAbilityData ability, bool playerBusted, bool isDouble)
+    {
+        int playerScore = gm.CalculateScore(gm.playerHand);
+        int dealerScore = gm.CalculateScore(gm.dealerHand);
+
+        if (!playerBusted)
+        {
+            if (gm.isInstantWin || dealerScore > 21 || playerScore > dealerScore)
+            {
+                bool blackjack = playerScore == 21 && gm.playerHand.Count == 2;
+                int damage = blackjack ? Mathf.RoundToInt(gm.currentBet * 1.5f) : gm.currentBet;
+                return new Result(Outcome.Win, PlayerDamage(gm, ability, damage, playerScore, isDouble), blackjack);
+            }
+            if (playerScore == dealerScore) return new Result(Outcome.Push, 0);
+        }
+
+        return new Result(Outcome.Loss, DealerDamage(gm, ability, dealerScore));
+    }
+
+    private static int PlayerDamage(GameManager gm, EnemyAbilityData ability, int damage, int score, bool isDouble)
+    {
+        damage = gm.player.CalculateFinalOutgoingDamage(damage, score, isDouble);
+        damage = ApplyMultiplier(damage, gm.tempDamageMultiplier);
+        foreach (var buff in gm.player.activeBuffs)
+            damage = buff.data.ModifyPlayerDamage(damage, gm, buff.level);
+
+        if (ability != null)
+        {
+            damage = ability.OnCalculateDamage(damage, score);
+            damage = ability.OnModifyIncomingDamage(damage, gm);
+        }
+        return damage;
+    }
+
+    private static int DealerDamage(GameManager gm, EnemyAbilityData ability, int score)
+    {
+        int damage = gm.player.CalculateFinalIncomingDamage(gm.currentBet, score);
+        damage = ApplyMultiplier(damage, gm.tempDamageMultiplier);
+        if (gm.tempBlock > 0) damage = Mathf.Max(0, damage - gm.tempBlock);
+        return ability != null ? ability.OnModifyOutgoingDamage(damage, gm) : damage;
+    }
+
+    private static int ApplyMultiplier(int damage, float multiplier)
+    {
+        return multiplier > 1f ? Mathf.RoundToInt(damage * multiplier) : damage;
+    }
+}

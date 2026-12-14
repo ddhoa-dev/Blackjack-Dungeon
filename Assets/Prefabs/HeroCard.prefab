@@ -162,6 +162,7 @@ GameObject:
   - component: {fileID: 3068766795138354946}
   - component: {fileID: 3298451801204001314}
   - component: {fileID: 8508790246082731578}
+  - component: {fileID: 8376175909024300102}
   - component: {fileID: 2912317797739494574}
   m_Layer: 5
   m_Name: HeroCard
@@ -564,3 +565,15 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &8376175909024300102
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7910313766518612847}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 064de50230f74b53b19c2a2b9e3259cb, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:

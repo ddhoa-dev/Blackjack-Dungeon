@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 3699123684122672126}
   - component: {fileID: 277155227125658627}
   - component: {fileID: 8130503816340479371}
+  - component: {fileID: 8376175909024300102}
   - component: {fileID: 1101528737134870730}
   - component: {fileID: 293126835257909889}
   m_Layer: 5
@@ -239,3 +240,15 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &8376175909024300102
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7622922219660855247}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 064de50230f74b53b19c2a2b9e3259cb, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:

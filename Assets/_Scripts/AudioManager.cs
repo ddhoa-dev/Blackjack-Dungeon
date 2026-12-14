@@ -1,80 +1,121 @@
 using UnityEngine;
-using System.Collections.Generic;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public class AudioManager : MonoBehaviour
 {
     public static AudioManager instance;
+    public AudioClip[] playlist;
+    [SerializeField] private SfxManager effects = new SfxManager();
+    internal SfxManager Effects => effects;
 
-    [Header("Danh sách nhạc nền")]
-    public AudioClip[] playlist; // Kéo thả các file nhạc vào đây
-
-    private AudioSource audioSource;
+    private const string MasterKey = "Audio.Master";
+    private const string MusicKey = "Audio.Music";
+    private const string SfxKey = "Audio.Sfx";
+    private readonly System.Random random = new System.Random();
+    private AudioSource musicSource;
     private int currentTrackIndex = -1;
+    private bool dirty;
 
-    void Awake()
+    public float MasterVolume { get; private set; }
+    public float MusicVolume { get; private set; }
+    public float SfxVolume { get; private set; }
+
+    private void Awake()
     {
-        // --- SINGLETON PATTERN ---
-        // Đảm bảo chỉ có 1 AudioManager tồn tại trong game
-        if (instance == null)
+        if (instance != null && instance != this)
         {
-            instance = this;
-            DontDestroyOnLoad(gameObject); // Giữ lại khi chuyển Scene
-
-            // Tự thêm AudioSource nếu chưa có
-            audioSource = GetComponent<AudioSource>();
-            if (audioSource == null) audioSource = gameObject.AddComponent<AudioSource>();
+            Destroy(gameObject);
+            return;
         }
-        else
+
+        instance = this;
+        DontDestroyOnLoad(gameObject);
+        musicSource = GetComponent<AudioSource>();
+        if (!musicSource) musicSource = gameObject.AddComponent<AudioSource>();
+        MasterVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(MasterKey, 1f));
+        MusicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(MusicKey, musicSource.volume));
+        SfxVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(SfxKey, 0.8f));
+        AudioListener.volume = MasterVolume;
+        musicSource.volume = MusicVolume;
+        effects.Initialize(gameObject, SfxVolume);
+        SceneManager.sceneLoaded += BindButtons;
+    }
+
+    private static void BindButtons(Scene scene, LoadSceneMode mode)
+    {
+        foreach (var button in FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
-            Destroy(gameObject); // Nếu đã có 1 cái rồi thì hủy cái mới này đi
+            if (button.gameObject.scene == scene && !button.GetComponent<ButtonSfx>())
+                button.gameObject.AddComponent<ButtonSfx>();
         }
     }
 
-    void Start()
+    private void Update()
     {
-        // Bắt đầu chơi nhạc ngay khi vào game
-        PlayRandomMusic();
+        if (instance == this && !musicSource.isPlaying) PlayRandomMusic();
     }
 
-    void Update()
+    private void LateUpdate()
     {
-        // Kiểm tra: Nếu nhạc không còn chạy (hết bài) thì chuyển bài mới
-        if (!audioSource.isPlaying)
-        {
-            PlayRandomMusic();
-        }
+        if (instance == this) effects.FlushClick();
     }
 
     public void PlayRandomMusic()
     {
-        if (playlist.Length == 0) return;
-
-        int newIndex;
-
-        // Thuật toán: Random bài mới, nhưng tránh trùng lại bài vừa nghe
-        if (playlist.Length == 1)
-        {
-            newIndex = 0;
-        }
-        else
-        {
-            do
-            {
-                newIndex = Random.Range(0, playlist.Length);
-            }
-            while (newIndex == currentTrackIndex); // Random lại nếu trùng bài cũ
-        }
-
-        currentTrackIndex = newIndex;
-
-        // Cài đặt và chơi nhạc
-        audioSource.clip = playlist[newIndex];
-        audioSource.Play();
+        if (playlist == null || playlist.Length == 0) return;
+        int count = playlist.Length;
+        int next = count > 1 && currentTrackIndex >= 0
+            ? (currentTrackIndex + random.Next(1, count)) % count
+            : random.Next(count);
+        currentTrackIndex = next;
+        musicSource.clip = playlist[next];
+        musicSource.Play();
     }
 
-    // Hàm chỉnh âm lượng (để sau này làm Slider trong Setting)
-    public void SetVolume(float volume)
+    public void SetMasterVolume(float value)
     {
-        audioSource.volume = volume;
+        AudioListener.volume = MasterVolume = Mathf.Clamp01(value);
+        Store(MasterKey, MasterVolume);
+    }
+
+    // Giữ API chỉnh nhạc của AudioManager.
+    public void SetVolume(float value)
+    {
+        musicSource.volume = MusicVolume = Mathf.Clamp01(value);
+        Store(MusicKey, MusicVolume);
+    }
+
+    public void SetSfxVolume(float value)
+    {
+        SfxVolume = Mathf.Clamp01(value);
+        effects.SetVolume(SfxVolume);
+        Store(SfxKey, SfxVolume);
+    }
+
+    private void Store(string key, float value)
+    {
+        PlayerPrefs.SetFloat(key, value);
+        dirty = true;
+    }
+
+    public void SaveSettings()
+    {
+        if (!dirty) return;
+        PlayerPrefs.Save();
+        dirty = false;
+    }
+
+    private void OnApplicationPause(bool paused)
+    {
+        if (paused) SaveSettings();
+    }
+
+    private void OnDestroy()
+    {
+        if (instance != this) return;
+        SceneManager.sceneLoaded -= BindButtons;
+        SaveSettings();
+        instance = null;
     }
 }

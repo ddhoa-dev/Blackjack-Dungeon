@@ -61,17 +61,12 @@ public class HeroSelectionManager : MonoBehaviour
         uiScript.SetSelected(true);
     }
 
-    void OnStartGameClicked()
+    private void OnStartGameClicked() => StartGame(currentSelectedHero);
+
+    internal static void StartGame(HeroData hero)
     {
-        if (currentSelectedHero == null) return;
-
-        // --- LƯU VÀO DATA HOLDER ---
-        if (GameDataHolder.Instance != null)
-        {
-            GameDataHolder.Instance.selectedHero = currentSelectedHero;
-        }
-
-        // Chuyển cảnh
-        SceneManager.LoadScene("SampleScene"); // Thay tên Scene game của bạn
+        if (hero == null) return;
+        if (GameDataHolder.Instance != null) GameDataHolder.Instance.selectedHero = hero;
+        SceneManager.LoadScene("SampleScene");
     }
 }

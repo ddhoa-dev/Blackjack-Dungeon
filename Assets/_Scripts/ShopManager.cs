@@ -62,9 +62,6 @@ public class ShopManager : MonoBehaviour
             GameObject slotObj = Instantiate(itemSlotPrefab, itemsContainer);
             ItemSlot slotScript = slotObj.GetComponent<ItemSlot>();
 
-            // Setup slot ở chế độ Shop (true)
-            slotScript.Setup(item, gameManager, true);
-
             //XỬ LÝ GIÁ TIỀN CHO PAIN
             ItemData itemDisplay = item; // Biến tạm
 
@@ -95,6 +92,7 @@ public class ShopManager : MonoBehaviour
 
                 // Thêm vào túi
                 gameManager.player.AddItem(item);
+                SfxManager.Play(Sfx.Buy);
 
                 // Cập nhật UI
                 UpdateGoldUI();
@@ -105,12 +103,15 @@ public class ShopManager : MonoBehaviour
             }
             else
             {
-                gameManager.UpdateResultText("<color=red>TÚI ĐỒ ĐÃ ĐẦY (6/6)!</color>");
+                var player = gameManager.player;
+                SfxManager.Play(Sfx.Deny);
+                gameManager.ShowNotification($"<color=red>TÚI ĐỒ ĐÃ ĐẦY ({player.inventory.Count}/{player.maxInventorySlots})!</color>");
             }
         }
         else
         {
-            gameManager.UpdateResultText("<color=red>KHÔNG ĐỦ TIỀN!</color>");
+            SfxManager.Play(Sfx.Deny);
+            gameManager.ShowNotification("<color=red>KHÔNG ĐỦ TIỀN!</color>");
         }
     }
 

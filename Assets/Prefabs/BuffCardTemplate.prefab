@@ -87,6 +87,7 @@ GameObject:
   - component: {fileID: 6356709878189311831}
   - component: {fileID: 6807992314060970292}
   - component: {fileID: -4671206915529587662}
+  - component: {fileID: 8376175909024300102}
   m_Layer: 5
   m_Name: BuffCardTemplate
   m_TagString: Untagged
@@ -470,3 +471,15 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &8376175909024300102
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 258607003408299970}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 064de50230f74b53b19c2a2b9e3259cb, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:

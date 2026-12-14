@@ -1,0 +1,288 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1578270558
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1578270560}
+  - component: {fileID: 1578270559}
+  - component: {fileID: 1578270561}
+  m_Layer: 0
+  m_Name: AudioManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1578270559
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1578270558}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b1f0cb6ff58152942b123a2011bbc49b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  playlist:
+  - {fileID: 8300000, guid: 6c0e72168110ea344bdb62f29d1af76d, type: 3}
+  - {fileID: 8300000, guid: 94a4c4264c6fe9c43bbec432c225b544, type: 3}
+  effects:
+    cues:
+    - sound: 0
+      clips:
+      - {fileID: 8300000, guid: 6367827bf9df43a19b538e3e19403d77, type: 3}
+      gain: 1
+      pitchVariation: 0.025
+    - sound: 1
+      clips:
+      - {fileID: 8300000, guid: b161812753cc4137a3f46bbe54129571, type: 3}
+      - {fileID: 8300000, guid: c07c1e1e520541c7a9e99d36f7fd0d18, type: 3}
+      gain: 1
+      pitchVariation: 0.035
+    - sound: 2
+      clips:
+      - {fileID: 8300000, guid: b51e7a51bf984379a75916cbc1265a66, type: 3}
+      - {fileID: 8300000, guid: 5436c128ddbd4f7fbbb3be8f9aba01b0, type: 3}
+      - {fileID: 8300000, guid: 9460ac87b41843f894f7f2050d82faa3, type: 3}
+      gain: 1
+      pitchVariation: 0.035
+    - sound: 3
+      clips:
+      - {fileID: 8300000, guid: 178f69be8f8f4543a39666b3358db208, type: 3}
+      gain: 1
+      pitchVariation: 0.02
+    - sound: 4
+      clips:
+      - {fileID: 8300000, guid: c69fee8c33c64a1bbb7870696aaa625a, type: 3}
+      - {fileID: 8300000, guid: d3219e2e84d24e3d93ed1ae6d8eb1bc9, type: 3}
+      gain: 1
+      pitchVariation: 0.025
+    - sound: 5
+      clips:
+      - {fileID: 8300000, guid: 940bda523da142e2975fae8f4bfb1f4b, type: 3}
+      - {fileID: 8300000, guid: 603cf59a70b3493fa802cdc802787987, type: 3}
+      - {fileID: 8300000, guid: 191bab7ada2f490595709c6a764fe135, type: 3}
+      gain: 1
+      pitchVariation: 0.035
+    - sound: 6
+      clips:
+      - {fileID: 8300000, guid: 09cfb5a99a364522a1a5a0b9d87049fb, type: 3}
+      gain: 1
+      pitchVariation: 0.012
+    - sound: 7
+      clips:
+      - {fileID: 8300000, guid: fc3fe388bf974ab0b8ad999a6a9c8e6d, type: 3}
+      gain: 1
+      pitchVariation: 0.01
+    - sound: 8
+      clips:
+      - {fileID: 8300000, guid: 94904a03b8d844d586cde50cd78ec610, type: 3}
+      - {fileID: 8300000, guid: ef5df461efab43babe5e4866fe7644d1, type: 3}
+      gain: 1
+      pitchVariation: 0.035
+    - sound: 9
+      clips:
+      - {fileID: 8300000, guid: 32e0733ccd8e475a9ef41f197e134626, type: 3}
+      gain: 1
+      pitchVariation: 0
+    - sound: 10
+      clips:
+      - {fileID: 8300000, guid: c4b6d073ea65429fba071c1c5fbcf247, type: 3}
+      gain: 1
+      pitchVariation: 0.01
+    - sound: 11
+      clips:
+      - {fileID: 8300000, guid: 6cbda87f42e5447c94ac9f997fb4c471, type: 3}
+      gain: 1
+      pitchVariation: 0
+    - sound: 12
+      clips:
+      - {fileID: 8300000, guid: c5cb0726e4e0434f9850871d4f30c478, type: 3}
+      - {fileID: 8300000, guid: de43f86067144ad0b3eda9a66a564633, type: 3}
+      gain: 1
+      pitchVariation: 0.05
+    - sound: 13
+      clips:
+      - {fileID: 8300000, guid: af1298342f5747bf96b41c61548f4ffe, type: 3}
+      - {fileID: 8300000, guid: 110e32588afc40948c09cda269cb2c80, type: 3}
+      gain: 1
+      pitchVariation: 0.04
+    - sound: 14
+      clips:
+      - {fileID: 8300000, guid: 21756b194b7f45eea0abeeb609ecf46a, type: 3}
+      gain: 1
+      pitchVariation: 0.02
+    - sound: 15
+      clips:
+      - {fileID: 8300000, guid: 7470eb2773f8494d975e8423dbf72f7c, type: 3}
+      gain: 1
+      pitchVariation: 0
+    - sound: 16
+      clips:
+      - {fileID: 8300000, guid: 32203c41dc8640298137cb841d0e2a8d, type: 3}
+      gain: 1
+      pitchVariation: 0
+    - sound: 17
+      clips:
+      - {fileID: 8300000, guid: 4074e0747f8d4eb795e322a1fe39f43a, type: 3}
+      gain: 1
+      pitchVariation: 0.025
+    - sound: 18
+      clips:
+      - {fileID: 8300000, guid: c6a2f8a7e2b24b97b7be80416c47bf97, type: 3}
+      gain: 1
+      pitchVariation: 0.018
+    - sound: 19
+      clips:
+      - {fileID: 8300000, guid: 055ecb69bb6c499d82280c90a4bafcad, type: 3}
+      gain: 1
+      pitchVariation: 0.025
+    - sound: 20
+      clips:
+      - {fileID: 8300000, guid: 90b7cf63a037413e9d031cdcd75b3f12, type: 3}
+      gain: 1
+      pitchVariation: 0
+    - sound: 21
+      clips:
+      - {fileID: 8300000, guid: 82e4ec8befd34f109934e8b97ff7ef76, type: 3}
+      gain: 1
+      pitchVariation: 0.04
+    - sound: 22
+      clips:
+      - {fileID: 8300000, guid: bcdf087199424abb82b133d4cfae8c73, type: 3}
+      gain: 1
+      pitchVariation: 0.03
+    - sound: 23
+      clips:
+      - {fileID: 8300000, guid: ac889126e55f49d8907b70a6462e7445, type: 3}
+      gain: 1
+      pitchVariation: 0
+    - sound: 24
+      clips:
+      - {fileID: 8300000, guid: c028cfe008074f7fb46a9307b4dd75d1, type: 3}
+      gain: 1
+      pitchVariation: 0
+    - sound: 25
+      clips:
+      - {fileID: 8300000, guid: 9612ebd75b7de9545bf959abbbc968a4, type: 3}
+      gain: 0.75
+      pitchVariation: 0
+--- !u!4 &1578270560
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1578270558}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!82 &1578270561
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1578270558}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 0.7
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
