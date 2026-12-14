@@ -178,6 +178,62 @@ public sealed class DeckTracker : MonoBehaviour
         if (t>=1) ribbon.gameObject.SetActive(false);
     }
 
+    internal System.Collections.IEnumerator ChooseHand(List<CardData> preview,int score,System.Action<bool> answer)
+    {
+        return Choose("HOURGLASS", "Chọn bộ bài để giữ. Bộ còn lại sẽ vào chồng bỏ.",
+            "GIỮ BÀI CŨ", "ĐỔI BÀI", answer, body =>
+            {
+                ShowHand(body,-300,gm.playerHand,gm.CalculateScore(gm.playerHand));
+                ShowHand(body,300,preview,score);
+            });
+    }
+
+    private void ShowHand(RectTransform body,float x,List<CardData> cards,int score)
+    {
+        for (int i=0;i<cards.Count;i++)
+            Art(body,cards[i].cardImage,x+(i-(cards.Count-1)*.5f)*190,-24,171,238);
+        ui.Label(body,score+" điểm",x,147,470,68,43,Gold);
+    }
+
+    internal System.Collections.IEnumerator ChooseRescue(ItemData potion,int score,System.Action<bool> answer)
+    {
+        return Choose("PURPLE POTION", "Dùng 1 bình để cứu Quắc? Mỗi ván chỉ được cứu một lần.",
+            "CHẤP NHẬN QUẮC","DÙNG BÌNH",answer,body =>
+            {
+                Art(body,potion.icon,0,-40,225,225).GetComponent<Image>().preserveAspect = true;
+                ui.Label(body,$"{score} điểm  →  {score-2} điểm",0,126,950,92,56,Gold);
+            });
+    }
+
+    private System.Collections.IEnumerator Choose(string title,string hint,string left,string right,
+        System.Action<bool> answer,System.Action<RectTransform> content)
+    {
+        if (TooltipSystem.current) TooltipSystem.current.Hide();
+        root.SetAsLastSibling();
+        var overlay = Cover("Item choice","#090514DC");
+        var body = Frame(overlay,title,0,0,1320,770);
+        body.localScale = Vector3.one*Mathf.Min(1,root.rect.width/1400,root.rect.height/840);
+        Art(body,ui.Theme.window,0,0,1316,766);
+        Box(body,"Shade",0,0,1220,682,"#150F22EF");
+        ui.Label(body,title,0,-280,1100,76,52,Gold);
+        ui.Label(body,hint,0,-204,1120,60,34);
+        content(body);
+        bool? selected = null;
+        void Option(string label,int x,bool value)
+        {
+            var button = Frame(body,label,x,248,510,106);
+            Box(button,"Fill",0,0,502,98,value ? "#533568" : "#362636");
+            ui.Label(button,label,0,0,480,86,38,value ? Gold : Cream);
+            Button(button,()=>{ if (Time.timeScale>0) selected ??= value; });
+        }
+        Option(left,-300,false);
+        Option(right,300,true);
+        while (!selected.HasValue) yield return null;
+        overlay.gameObject.SetActive(false);
+        Destroy(overlay.gameObject);
+        answer(selected.Value);
+    }
+
     private void Open()
     {
         if (!Available || BuffHUD.Visible) return;

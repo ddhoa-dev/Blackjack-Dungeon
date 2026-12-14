@@ -3,7 +3,7 @@ using UnityEngine;
 [CreateAssetMenu(menuName = "Blackjack/Buffs/Defense")]
 public class Buff_Defense : BuffData
 {
-    public int threshold = 20;
+    public int threshold = 19;
     // Tỉ lệ nhận sát thương: 0.75, 0.65, 0.5
     public float[] receiveMultipliers = { 0.75f, 0.65f, 0.50f };
 

@@ -6,7 +6,7 @@ Lưu mỗi bản cập nhật thành một file Markdown theo mẫu tên `YYYY-M
 
 ## Lịch sử phát hành
 
-- [0.3 · Cân bằng Pain](2026-12-14_v0.3.md) — 14/12/2026 · Đang thử nghiệm
+- [0.3 · Cân bằng Pain, 5 Buff, 2 Item và 4 Elite](2026-12-14_v0.3.md) — 14/12/2026 · Đang thử nghiệm
 
 ## Mẫu cho bản tiếp theo
 

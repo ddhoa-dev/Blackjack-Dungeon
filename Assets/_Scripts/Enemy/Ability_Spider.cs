@@ -3,8 +3,8 @@ using UnityEngine;
 [CreateAssetMenu(menuName = "Blackjack/Enemy Abilities/Poison Spider")]
 public class Ability_Spider : EnemyAbilityData
 {
-    public int poisonDmgPerStack = 25;
-    public int maxStacks = 4;
+    public int poisonDmgPerStack = 20;
+    public int maxStacks = 5;
 
     // 1. Khi đánh trúng -> Tích độc
     public override void OnEnemyDealsDamage(GameManager gm)

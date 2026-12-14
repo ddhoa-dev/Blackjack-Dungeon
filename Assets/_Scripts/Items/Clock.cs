@@ -5,7 +5,7 @@ public class Item_TimeClock : ItemData
 {
     public override bool OnUse(GameManager gm)
     {
-        // Gọi hàm đổi bài đặc biệt trong GM
+        if (gm.playerDeck.GetCardsRemaining() < 2) return false;
         gm.UseTimeClockItem();
         return true;
     }

@@ -12,5 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1b55626a0fd6b0b46a64205dfec533bc, type: 3}
   m_Name: New Ability_Vampire
   m_EditorClassIdentifier: 
-  description: "Ch\u1EC9 g\xE2y 50% dmg nh\u01B0ng s\u1EBD \u0111\u01B0\u1EE3c heal
-    50 % l\u01B0\u1EE3ng c\u01B0\u1EE3c."
+  description: "Huyết Yến: Vampire gây 50% sát thương và hồi máu bằng sát thương gây ra. Nếu đang đầy máu khi gây sát thương, Vampire tăng cả HP và MaxHP thêm 10% HP đầu màn. Không giới hạn số lần."

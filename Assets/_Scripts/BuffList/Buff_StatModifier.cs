@@ -9,6 +9,11 @@ public class Buff_StatModifier : BuffData
     [Header("Giá trị theo Level (1, 2, 3)")]
     public float[] values; // VD: 0.1, 0.2, 0.4 cho HP hoặc 1, 2, 3 cho Slots
 
+    public int[] shopDiscounts = { 10, 15, 20 };
+
+    public int ShopDiscount(int level) => statType == StatType.Inventory_Slots
+        ? shopDiscounts[Mathf.Clamp(level - 1, 0, shopDiscounts.Length - 1)] : 0;
+
     public override string GetDescription(int level)
     {
         int index = Mathf.Clamp(level - 1, 0, values.Length - 1);
@@ -17,7 +22,7 @@ public class Buff_StatModifier : BuffData
         if (statType == StatType.MaxHP_Percent)
             return $"Tăng Max HP thêm <color=green>{val * 100}%</color>.";
         else
-            return $"Mở rộng Balo thêm <color=yellow>{val}</color> ô.";
+            return $"Thêm <color=yellow>{val}</color> ô túi và giảm <color=yellow>{ShopDiscount(level)}%</color> giá Item trong Shop.";
     }
 
     public override void ApplyStatModifiers(CharacterBase character, int level)

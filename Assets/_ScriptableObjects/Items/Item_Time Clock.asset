@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: 
   itemName: Hourglass
-  price: 25
+  price: 30
   icon: {fileID: 3824146322478515066, guid: 89c903125f8569f45b962a31203d5be2, type: 3}
-  description: "B\u1ECF 2 l\xE1 hi\u1EC7n t\u1EA1i v\xE0 r\xFAt 2 l\xE1 m\u1EDBi."
+  description: "Xem 2 lá mới rồi chọn giữ bài cũ hoặc đổi bài. Tiêu hao cả khi giữ bài cũ."

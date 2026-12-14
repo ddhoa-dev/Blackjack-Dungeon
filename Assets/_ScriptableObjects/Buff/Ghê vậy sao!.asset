@@ -15,7 +15,7 @@ MonoBehaviour:
   id: defense
   buffName: "Gh\xEA V\u1EADy Sao!"
   icon: {fileID: 6757169722430770843, guid: 180dc29715d9a8d43973bae2b18498e2, type: 3}
-  threshold: 20
+  threshold: 19
   receiveMultipliers:
   - 0.75
   - 0.65

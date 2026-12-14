@@ -11,7 +11,7 @@ internal sealed class RoundController
     private readonly CardMotion motion;
     private Phase phase;
     private EnemyAbilityData ability;
-    private bool doubled;
+    private bool doubled, rescued;
 
     internal RoundController(GameManager gm, BattleUI ui)
     {
@@ -36,7 +36,7 @@ internal sealed class RoundController
         gm.playerHand.Clear();
         gm.dealerHand.Clear();
         gm.currentBet = 0;
-        doubled = false;
+        doubled = rescued = false;
         ui.ShowBetting();
         if (gm.player.CurrentHP <= gm.player.maxHP * 0.25f) SfxManager.Play(Sfx.Heartbeat);
     }
@@ -89,17 +89,15 @@ internal sealed class RoundController
         if (CalculateScore(gm.playerHand) == 21) gm.ResolveCombat(false);
     }
 
-    internal int CalculateScore(List<CardData> hand)
+    private int PlayerBonus()
     {
-        int bonus = 0;
-        if (hand == gm.playerHand)
-        {
-            bonus = gm.tempScoreBonus;
-            var hero = gm.GetCurrentHero();
-            if (hero != null && hero.passiveType == HeroPassiveType.ScorePlusOne) bonus++;
-        }
-        return CombatResolver.CalculateScore(hand, bonus, hand == gm.dealerHand ? ability : null);
+        var hero = gm.GetCurrentHero();
+        return gm.tempScoreBonus + (hero != null && hero.passiveType == HeroPassiveType.ScorePlusOne ? 1 : 0);
     }
+
+    internal int CalculateScore(List<CardData> hand) =>
+        CombatResolver.CalculateScore(hand, hand == gm.playerHand ? PlayerBonus() : 0,
+            hand == gm.dealerHand ? ability : null);
 
     internal void Hit()
     {
@@ -121,6 +119,7 @@ internal sealed class RoundController
         motion.Begin();
         if (!manual) ui.Notify("RÚT DÍNH BÀI");
         yield return motion.Draw(true,false,.32f);
+        yield return OfferRescue();
         motion.End();
         phase = Phase.Player;
         if (CalculateScore(gm.playerHand) > 21)
@@ -170,6 +169,7 @@ internal sealed class RoundController
         {
             motion.Caption("DOUBLE   ×2");
             yield return motion.Draw(true,false,.34f);
+            yield return OfferRescue();
             if (CalculateScore(gm.playerHand)>21)
             {
                 motion.End();
@@ -247,9 +247,25 @@ internal sealed class RoundController
         }
     }
 
+    private IEnumerator OfferRescue()
+    {
+        int score = CalculateScore(gm.playerHand);
+        if (rescued || score < 22 || score > 23 || !motion.Tracker) yield break;
+        var potion = gm.player.inventory.Find(i => i is Item_ScoreModifier mod && mod.scoreModifier == -2);
+        if (!potion) yield break;
+
+        bool use = false;
+        yield return motion.Tracker.ChooseRescue(potion,score,answer => use = answer);
+        if (use && gm.player.inventory.Contains(potion) && potion.OnUse(gm))
+        {
+            rescued = true;
+            gm.ConsumeItem(potion);
+        }
+    }
+
     internal void RedrawPlayerHand()
     {
-        if (!IsPlayerTurn) return;
+        if (!IsPlayerTurn || gm.playerDeck.GetCardsRemaining() < 2) return;
         gm.StartCoroutine(Redraw());
     }
 
@@ -258,17 +274,34 @@ internal sealed class RoundController
         bool hit = gm.hitButton.interactable, twice = gm.doubleButton.interactable;
         phase = Phase.Drawing;
         ui.LockActions();
+        if (gm.inventoryUI) gm.inventoryUI.CloseInventory();
         motion.Begin();
-        yield return motion.Collect(true);
-        gm.playerDeck.AddToDiscardPile(gm.playerHand);
-        gm.playerHand.Clear();
-        yield return motion.Draw(true,false,.25f);
-        yield return motion.Draw(true,false,.25f);
+
+        // Keep both hands out of the discard pile until the choice is final.
+        var deck = gm.playerDeck;
+        var preview = new List<CardData> { deck.GetNextCard(), deck.GetNextCard() };
+        bool replace = true;
+        if (motion.Tracker)
+        {
+            motion.Tracker.Refresh();
+            int score = CombatResolver.CalculateScore(preview,PlayerBonus(),null);
+            yield return motion.Tracker.ChooseHand(preview,score,answer => replace = answer);
+        }
+        if (replace)
+        {
+            yield return motion.Collect(true);
+            deck.AddToDiscardPile(gm.playerHand);
+            gm.playerHand.Clear();
+            foreach (var card in preview)
+                yield return motion.DealCard(card,true,false,.25f);
+        }
+        else deck.AddToDiscardPile(preview);
+
         motion.End();
         phase = Phase.Player;
         gm.hitButton.interactable = hit;
         gm.standButton.interactable = true;
         gm.doubleButton.interactable = twice;
-        ui.Notify("ĐẢO NGƯỢC THỜI GIAN!");
+        ui.Notify(replace ? "ĐÃ ĐỔI BÀI" : "GIỮ BÀI CŨ");
     }
 }

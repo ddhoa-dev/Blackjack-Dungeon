@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: 
   itemName: Purple Potion
-  price: 15
+  price: 25
   icon: {fileID: -7034472925894023966, guid: 7e7195bf33067dc4a9df4302765f2741, type: 3}
-  description: "Tr\u1EEB \u0111i 2 \u0111i\u1EC3m b\xE0i l\u01B0\u1EE3t n\xE0y"
+  description: "Trừ 2 điểm. Có thể dùng để cứu Quắc ở 22 hoặc 23 điểm một lần mỗi ván."
   scoreModifier: -2

@@ -12,9 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c2b160086c01c7c44a2a8cbbd31d8d88, type: 3}
   m_Name: "Nh\u1EC7n \u0110\u1ED9c"
   m_EditorClassIdentifier: 
-  description: "Nh\u1EC7n \u0111\u1ED9c g\xE2y dmg l\xEAn b\u1EA1n s\u1EBD khi\u1EBFn
-    b\u1EA1n nh\u1EADn 1 stack \"\u0110\u1ED9c\" (t\u1ED1i \u0111a 4 stack). V\u1EDBi
-    m\u1ED7i stack \"\u0110\u1ED9c\" \u1EDF cu\u1ED1i l\u01B0\u1EE3t, b\u1EA1n s\u1EBD
-    nh\u1EADn 25 dmg"
-  poisonDmgPerStack: 25
-  maxStacks: 4
+  description: "Mỗi khi Nhện Độc gây sát thương lên bạn, bạn nhận 1 stack Độc, tối đa 5 stack. Cuối lượt, mỗi stack gây 20 sát thương."
+  poisonDmgPerStack: 20
+  maxStacks: 5

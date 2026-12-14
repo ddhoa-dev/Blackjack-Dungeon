@@ -19,3 +19,7 @@ MonoBehaviour:
   - 0.5
   - 1
   - 2
+  fourCardBonuses:
+  - 0.4
+  - 0.7
+  - 1

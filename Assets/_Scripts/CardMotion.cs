@@ -11,6 +11,7 @@ internal sealed class CardMotion
     private readonly GameManager gm;
     private readonly BattleUI ui;
     private readonly DeckTracker tracker;
+    internal DeckTracker Tracker => tracker;
     private RectTransform hidden;
     private bool skip;
     internal bool Hidden => hidden;
@@ -64,7 +65,7 @@ internal sealed class CardMotion
     internal IEnumerator Draw(bool player,bool faceDown,float duration)
     {
         var deck = player ? gm.playerDeck : gm.enemyDeck;
-        var area = player ? gm.playerHandArea : gm.dealerHandArea;
+
         if (deck.GetCardsRemaining()==0) yield break;
         if (deck.drawPile.Count==0 && tracker)
         {
@@ -74,6 +75,12 @@ internal sealed class CardMotion
 
         var card = deck.GetNextCard();
         if (!card) yield break;
+        yield return DealCard(card,player,faceDown,duration);
+    }
+
+    internal IEnumerator DealCard(CardData card,bool player,bool faceDown,float duration)
+    {
+        var area = player ? gm.playerHandArea : gm.dealerHandArea;
         (player ? gm.playerHand : gm.dealerHand).Add(card);
         if (tracker) tracker.Refresh();
         var view = ui.ShowCard(card,area,true);

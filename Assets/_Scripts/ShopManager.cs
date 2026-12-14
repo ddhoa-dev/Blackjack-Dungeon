@@ -72,6 +72,11 @@ public class ShopManager : MonoBehaviour
                 Debug.LogWarning("ShopManager: Thiếu Glass (spyglass) trong allPossibleItems.");
         }
 
+        int discount = 0;
+        foreach (var buff in gameManager.player.activeBuffs)
+            if (buff.data is Buff_StatModifier stats)
+                discount = Mathf.Max(discount, stats.ShopDiscount(buff.level));
+
         // 3. Sinh ra UI cho từng món
         foreach (ItemData item in shopStock)
         {
@@ -79,14 +84,15 @@ public class ShopManager : MonoBehaviour
             ItemSlot slotScript = slotObj.GetComponent<ItemSlot>();
 
             ItemData itemDisplay = item;
-            if (isPain && IsGlass(item))
+            int price = isPain && IsGlass(item) ? Mathf.Max(0, item.price - 10) : item.price;
+            // Trừ phần giảm làm tròn xuống để giá cuối cùng làm tròn lên.
+            price -= price * discount / 100;
+            if (price != item.price)
             {
-                // Clone ra item ảo để hiển thị giá giảm (tránh sửa vào file gốc)
                 itemDisplay = Instantiate(item);
-                itemDisplay.price = Mathf.Max(0, item.price - 10); // Giảm 10 vàng
+                itemDisplay.price = price;
             }
 
-            // Setup slot với itemDisplay (giá đã giảm)
             slotScript.Setup(itemDisplay, gameManager, true);
         }
     }

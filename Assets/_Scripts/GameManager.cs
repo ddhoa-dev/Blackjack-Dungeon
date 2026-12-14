@@ -182,7 +182,7 @@ public class GameManager : MonoBehaviour
 
     public void TryUseItem(ItemData item)
     {
-        if (!round.IsPlayerTurn || DeckTracker.Visible) return;
+        if (!round.IsPlayerTurn || DeckTracker.Visible || !player.inventory.Contains(item)) return;
         if (hasPlayerHit)
         {
             ShowNotification("ĐÃ RÚT BÀI! KHÔNG THỂ DÙNG!");
@@ -200,6 +200,11 @@ public class GameManager : MonoBehaviour
             return;
         }
 
+        ConsumeItem(item);
+    }
+
+    internal void ConsumeItem(ItemData item)
+    {
         player.RemoveItem(item);
         SfxManager.Play(Sfx.Item);
         if (inventoryUI) inventoryUI.RefreshInventoryUI();

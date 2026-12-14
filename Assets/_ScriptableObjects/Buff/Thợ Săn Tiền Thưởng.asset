@@ -16,3 +16,4 @@ MonoBehaviour:
   buffName: "Th\u1EE3 S\u0103n Ti\u1EC1n Th\u01B0\u1EDFng"
   icon: {fileID: 8479636676305082734, guid: eacb8c92c6f3e0748be1d837272bcf82, type: 3}
   bonusGold: 0f0000001900000028000000
+  normalGold: 030000000500000008000000
