@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Item_Ragebait
   m_EditorClassIdentifier: 
   id: 
-  itemName: Ragebait
+  itemName: Rune of Fury
   price: 25
-  icon: {fileID: 8348218167397291320, guid: fca3a045be9a9b04f9de21fd6fde96a7, type: 3}
+  icon: {fileID: 21300000, guid: 2c9e1e10abb92f34f9a160b63dbe8ff1, type: 3}
   description: "Nh\xE2n \u0111\xF4i s\xE1t th\u01B0\u01A1ng v\xF2ng n\xE0y."

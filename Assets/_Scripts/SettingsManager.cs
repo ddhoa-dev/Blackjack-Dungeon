@@ -46,7 +46,8 @@ public class SettingsManager : MonoBehaviour
 
     private void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Escape) && !BuffHUD.CloseIfOpen()) TogglePauseMenu();
+        if (Input.GetKeyDown(KeyCode.Escape) && !DungeonJournal.CloseIfOpen() && !BuffHUD.CloseIfOpen())
+            TogglePauseMenu();
     }
 
     public void SetVolume(float volume) => AudioManager.instance.SetMasterVolume(volume);
