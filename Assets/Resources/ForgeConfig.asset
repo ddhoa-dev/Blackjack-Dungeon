@@ -39,7 +39,7 @@ MonoBehaviour:
     heal: 10
     healPercent: 2
     gold: 7
-    block: 5
+    block: 8
     attack: 10
   silver:
     points: 2
@@ -48,7 +48,7 @@ MonoBehaviour:
     heal: 30
     healPercent: 6
     gold: 16
-    block: 15
+    block: 24
     attack: 30
   gold:
     points: 3
@@ -57,7 +57,7 @@ MonoBehaviour:
     heal: 60
     healPercent: 12
     gold: 28
-    block: 30
+    block: 48
     attack: 60
   originals:
   - {fileID: 11400000, guid: cc4869a8efb39854d9a788fe08bf0cc9, type: 2}

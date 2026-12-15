@@ -31,6 +31,7 @@ internal sealed class RoundController
 
     internal void ShowBettingPhase()
     {
+        gm.Modifiers.Clear();
         phase = Phase.Betting;
         gm.isInstantWin = false;
         gm.playerHand.Clear();
@@ -68,7 +69,7 @@ internal sealed class RoundController
         if (gm.enemyDeck.GetCardsRemaining() == 0) gm.enemyDeck.InitializeDeck();
         gm.tempScoreBonus = 0;
         gm.tempDamageMultiplier = 1f;
-        gm.Modifiers.Clear();
+        gm.Modifiers.LockBet(gm.player);
         gm.tempBlock = 0;
         gm.hasPlayerHit = false;
         ui.SetPanels(false,true);
@@ -235,6 +236,7 @@ internal sealed class RoundController
         if (phase != Phase.Resolving) return;
         phase = Phase.Impact;
         ui.ShowCombatResult(result, playerBusted);
+        gm.player.SpendOverheal(result.SpentTenths);
         result.Cards.Pay(gm,result.Outcome==CombatResolver.Outcome.Win);
         if (result.Outcome == CombatResolver.Outcome.Win)
         {
@@ -246,6 +248,24 @@ internal sealed class RoundController
             gm.player.TakeDamage(result.Damage);
             if (result.Damage > 0 && ability != null) ability.OnEnemyDealsDamage(gm);
         }
+    }
+
+    // After impact and enemy healing, before collecting the hand or checking for revival.
+    internal void Reflect(CombatResolver.Result result)
+    {
+        if (phase != Phase.Impact || result.Outcome != CombatResolver.Outcome.Loss ||
+            result.Blocked <= 0 || gm.player.CurrentHP <= 0 || gm.enemy.CurrentHP <= 0) return;
+        var buff = gm.player.activeBuffs.Find(b => b.data is Buff_Thorns);
+        if (buff == null) return;
+        int damage = Buff_Thorns.Reflect(result.Blocked, buff.level, gm.enemy.maxHP);
+        if (ability != null)
+        {
+            damage = ability.OnCalculateDamage(damage, gm.CalculateScore(gm.playerHand));
+            damage = ability.OnModifyIncomingDamage(damage, gm);
+        }
+        if (damage <= 0) return;
+        gm.enemy.TakeDamage(damage);
+        gm.Animation.Thorns(buff, damage);
     }
 
     private IEnumerator OfferRescue()

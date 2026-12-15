@@ -7,10 +7,6 @@ public class Item_HealthPotion : ItemData
 
     public override bool OnUse(GameManager gm)
     {
-        // Chỉ dùng được nếu máu chưa đầy (tùy bạn chọn logic này hay không)
-        if (gm.player.CurrentHP >= gm.player.maxHP) return false;
-
-        gm.player.Heal(healAmount);
-        return true; // Dùng thành công, trừ item khỏi túi
+        return gm.player.Heal(healAmount, true);
     }
 }

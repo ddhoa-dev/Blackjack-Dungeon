@@ -50,10 +50,10 @@ internal struct CardEffects
             gm.Animation?.CardReward(Diamond,"Rô",$"+{Gold}g",false);
         }
         int hp=Mathf.Min(Heal,gm.player.maxHP-gm.player.CurrentHP);
-        if(win && hp>0)
+        if(win && Heal>0)
         {
-            gm.player.Heal(hp);
-            gm.Animation?.CardReward(Heart,"Cơ",$"+{hp} HP",true);
+            gm.player.Heal(Heal);
+            if(hp>0) gm.Animation?.CardReward(Heart,"Cơ",$"+{hp} HP",true);
         }
     }
 }

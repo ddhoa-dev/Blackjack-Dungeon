@@ -126,8 +126,70 @@ public sealed class CombatHUD : MonoBehaviour
         text.textWrappingMode = TextWrappingModes.NoWrap;
     }
 
+    private RectTransform reserve, reserveFill;
+    private TextMeshProUGUI reserveText;
+    private int lastStored = -1, lastTier, lastBet, lastEnemyMax;
+
+    private void SyncOverheal()
+    {
+        var buff = gm.player.OverhealBuff;
+        if (buff == null) return;
+        if (!reserve)
+        {
+            reserve = Frame(left, "Thừa Sinh Lực", 0, 478, 324, 48);
+            reserveFill = Box(reserve, "Reserve", -155, 0, 310, 34, "#22665F");
+            reserveFill.pivot = new Vector2(0, .5f);
+            reserveFill.localScale = new Vector3(0, 1, 1);
+            Art(reserve, buff.data.icon, -133, 0, 34, 34, "#90FFE9");
+            var view = new BuffView(gm.levelText.font, gm.buffTheme);
+            reserveText = view.Label(reserve, "", 19, 0, 265, 40, 26, "#CBFFF0");
+            gm.scoreText.rectTransform.anchoredPosition = new Vector2(0, -537);
+        }
+        int stored = gm.player.StoredTenths;
+        int tier = buff.level;
+        int max = gm.enemy.maxHP;
+        if (stored == lastStored && tier == lastTier && lastBet == gm.currentBet && lastEnemyMax == max) return;
+        int cap = Buff_Overheal.Capacity(tier);
+        int bonus = Buff_Overheal.Damage(gm.player.Spendable(gm.currentBet), tier, max);
+        reserveText.text = $"{stored / 10f:0.#}/{cap}" + (bonus > 0 ? $"   +{bonus} DMG" : "");
+        if (lastStored != stored || lastTier != tier)
+        {
+            reserveFill.DOKill();
+            reserveFill.DOScaleX(stored / (10f * cap), .28f / CombatSettings.Speed)
+                .SetEase(Ease.OutCubic).SetLink(reserveFill.gameObject);
+        }
+        lastStored = stored;
+        lastTier = tier;
+        lastBet = gm.currentBet;
+        lastEnemyMax = max;
+    }
+
+    private TextMeshProUGUI rageLabel;
+    private double lastFactor = -1;
+    private void SyncBerserker()
+    {
+        var buff = gm.player.activeBuffs.Find(b => b.data is Buff_Berserker);
+        if (buff == null) return;
+        double factor = gm.Modifiers.BetLocked ? gm.Modifiers.BerserkerFactor
+            : Buff_Berserker.Factor(gm.player, buff.level);
+        if (lastFactor == factor) return;
+        lastFactor = factor;
+        if (!rageLabel)
+        {
+            var tag = Frame(gm.betAmountText.transform.parent, "Cuồng Nộ", -370, 0, 290, 76);
+            Art(tag, buff.data.icon, -106, 0, 52, 52);
+            rageLabel = new BuffView(gm.levelText.font, gm.buffTheme)
+                .Label(tag, "", 29, 0, 216, 60, 28, "#FFAD94");
+        }
+        rageLabel.transform.parent.gameObject.SetActive(factor > 1);
+        rageLabel.text = $"Cuồng Nộ ×{factor:0.##}";
+        hero.ShowRage(factor, buff.level);
+    }
+
     private void LateUpdate()
     {
+        SyncBerserker();
+        SyncOverheal();
         hero.Sync(level < 0);
         enemy.Sync(level != gm.currentLevel);
         level = gm.currentLevel;
@@ -142,12 +204,24 @@ public sealed class CombatHUD : MonoBehaviour
     {
         private readonly CharacterBase owner;
         private readonly RectTransform fill, trail;
+        private readonly Image rim;
+        private Tween pulse;
+
+        internal void ShowRage(double factor, int tier)
+        {
+            pulse?.Kill();
+            double lost = (factor - 1) / Buff_Berserker.PercentPerPoint(tier);
+            rim.color = Tint(factor <= 1 ? "#846347" : lost < .2 ? "#D98244" : "#CF4133");
+            if (lost >= .4)
+                pulse = rim.DOColor(Tint("#FF9970"), .65f).SetLoops(-1, LoopType.Yoyo).SetLink(rim.gameObject);
+        }
         private int hp = -1, max = -1;
 
         internal HealthMeter(Transform parent, CharacterBase character, string color)
         {
             owner = character;
             var bar = Frame(parent, "Health", 0, 416, 324, 64);
+            rim = bar.GetComponent<Image>();
             trail = Strip(bar, "Damage", "#CD823A");
             fill = Strip(bar, "Health", color);
             Box(bar, "Highlight", 0, -24, 310, 2, "#FFFFFF40");

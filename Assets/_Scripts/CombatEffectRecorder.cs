@@ -43,10 +43,21 @@ internal sealed class RoundModifiers
 {
     private readonly List<(float factor, ItemData item, RuntimeBuff buff)> multipliers = new List<(float, ItemData, RuntimeBuff)>();
     internal ItemData Shield;
+    internal double BerserkerFactor { get; private set; } = 1d;
+    internal bool BetLocked { get; private set; }
+
+    internal void LockBet(CharacterBase player)
+    {
+        var buff = player.activeBuffs.Find(b => b.data is Buff_Berserker);
+        BerserkerFactor = buff == null ? 1d : Buff_Berserker.Factor(player, buff.level);
+        BetLocked = true;
+    }
     internal void Clear()
     {
         multipliers.Clear();
         Shield = null;
+        BetLocked = false;
+        BerserkerFactor = 1d;
     }
 
     internal void Add(float cumulative, ItemData item, RuntimeBuff buff) => multipliers.Add((cumulative,item,buff));

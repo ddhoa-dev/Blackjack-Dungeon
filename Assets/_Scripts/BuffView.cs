@@ -116,8 +116,8 @@ internal sealed class BuffView
     internal static string Category(BuffData data) => data switch
     {
         Buff_EliteHunter or Buff_Interest => "Kinh tế",
-        Buff_WellPrepared => "Hồi phục",
-        Buff_Defense => "Phòng thủ",
+        Buff_WellPrepared or Buff_Overheal => "Hồi phục",
+        Buff_Defense or Buff_Thorns => "Phòng thủ",
         Buff_StatModifier => "Chỉ số",
         _ => "Tấn công"
     };

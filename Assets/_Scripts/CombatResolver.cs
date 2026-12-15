@@ -8,17 +8,19 @@ internal static class CombatResolver
     internal readonly struct Result
     {
         public readonly Outcome Outcome;
-        public readonly int Damage;
+        public readonly int Damage, SpentTenths, Blocked;
         public readonly bool Blackjack;
 
         internal readonly CardEffects Cards;
 
-        public Result(Outcome outcome, int damage, bool blackjack = false, CardEffects cards = default)
+        public Result(Outcome outcome, int damage, bool blackjack = false, CardEffects cards = default, int spentTenths = 0, int blocked = 0)
         {
             Outcome = outcome;
             Damage = damage;
             Blackjack = blackjack;
             Cards = cards;
+            SpentTenths = spentTenths;
+            Blocked = blocked;
         }
     }
 
@@ -60,16 +62,19 @@ internal static class CombatResolver
                 int damage = blackjack ? Mathf.RoundToInt(gm.currentBet * 1.5f) : gm.currentBet;
                 if (blackjack) log.Record(gm.currentBet, damage, "BLACKJACK");
                 damage=cards.Scale(damage,true,log);
-                return new Result(Outcome.Win, PlayerDamage(gm, ability, damage, playerScore, isDouble, log), blackjack,cards);
+                int spent = gm.player.Spendable(gm.currentBet);
+                damage = PlayerDamage(gm, ability, damage, playerScore, isDouble, log, spent);
+                return new Result(Outcome.Win, damage, blackjack, cards, spent);
             }
             if (playerScore == dealerScore) return new Result(Outcome.Push, 0,false,cards);
         }
 
-        return new Result(Outcome.Loss, DealerDamage(gm, ability, dealerScore, log,cards),false,cards);
+        int incoming = DealerDamage(gm, ability, dealerScore, log, cards, out int blocked);
+        return new Result(Outcome.Loss, incoming, false, cards, blocked: blocked);
     }
 
     private static int PlayerDamage(GameManager gm, EnemyAbilityData ability, int damage, int score,
-        bool isDouble, CombatEffectRecorder log)
+        bool isDouble, CombatEffectRecorder log, int spent)
     {
         damage = gm.player.CalculateFinalOutgoingDamage(damage, score, isDouble, log);
         damage = gm.Modifiers.Apply(damage, gm.tempDamageMultiplier, log);
@@ -78,6 +83,13 @@ internal static class CombatResolver
             int before = damage;
             damage = buff.data.ModifyPlayerDamage(damage, gm, buff.level);
             log.Record(before,damage,buff);
+        }
+        if (spent > 0 && gm.player.OverhealBuff is RuntimeBuff charge)
+        {
+            int before = damage;
+            int bonus = Buff_Overheal.Damage(spent, charge.level, gm.enemy.maxHP);
+            damage = (int)System.Math.Min(int.MaxValue, (long)damage + bonus);
+            log.Record(before, damage, charge);
         }
         if (ability != null)
         {
@@ -89,17 +101,21 @@ internal static class CombatResolver
         return damage;
     }
 
-    private static int DealerDamage(GameManager gm, EnemyAbilityData ability, int score, CombatEffectRecorder log, CardEffects cards)
+    private static int DealerDamage(GameManager gm, EnemyAbilityData ability, int score, CombatEffectRecorder log, CardEffects cards, out int blocked)
     {
         int damage = gm.player.CalculateFinalIncomingDamage(cards.Scale(gm.currentBet,false,log), score, log);
+        // Count only player defenses. Rune, Vampire and Skeleton cannot generate block.
+        blocked = gm.currentBet - damage;
         damage = gm.Modifiers.Apply(damage, gm.tempDamageMultiplier, log);
         if (gm.tempBlock > 0)
         {
             int before = damage;
             damage = Mathf.Max(0, damage - gm.tempBlock);
+            blocked += before - damage;
             var shield = gm.Modifiers.Shield;
             log.Record(before,damage,shield ? shield.itemName : "Lá chắn", shield ? shield.icon : null);
         }
+        blocked = Mathf.Clamp(blocked, 0, gm.currentBet);
         if (ability == null) return damage;
         int final = ability.OnModifyOutgoingDamage(damage, gm);
         EnemyStep(gm,ability,log,damage,final);

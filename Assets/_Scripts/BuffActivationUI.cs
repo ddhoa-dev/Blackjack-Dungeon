@@ -134,16 +134,22 @@ internal sealed class BuffActivationUI
         banner.GetComponent<Image>().color = accent;
     }
 
+    private int shownSmallCards;
+    private string stepOrder;
+
     internal void ShowStep(CombatEffectStep step,int index,int count)
     {
         ClearHighlights();
         bool reduction = step.After < step.Before;
         bool bad = attack == reduction;
-        accent = bad ? Red : attack ? Amber : Ice;
+        accent = step.Buff is Buff_Berserker ? Tint("#FF705D") :
+            step.Buff is Buff_Overheal ? Tint("#82E6CA") : bad ? Red : attack ? Amber : Ice;
         SfxManager.Combo(bad ? Sfx.Deny : attack ? Sfx.Buff : Sfx.Block,index);
         icon.sprite = step.Icon;
         badge.gameObject.SetActive(step.Icon != null);
         order.text = (step.Enemy ? "NỘI TẠI ĐỊCH" : "KÍCH HOẠT") + $"    {index+1} / {count}";
+        stepOrder = order.text;
+        shownSmallCards = 0;
         order.color = amount.color = accent;
         title.alignment = TextAlignmentOptions.MidlineLeft;
         title.rectTransform.anchoredPosition = new Vector2(-14,-19);
@@ -157,6 +163,8 @@ internal sealed class BuffActivationUI
         amount.text = toss ? "?" : delta;
         guard.gameObject.SetActive(!attack && reduction);
         if (step.Suit.HasValue) MarkCards(false,step.Suit);
+        else if (step.Buff is Buff_SmallCards)
+            MarkHand(gm.playerHand, gm.playerHandArea, false, null, smallOnly: true);
         else if (step.Buff is Buff_CardSynergy || step.Buff is Buff_FiveCardCharlie)
             MarkCards(step.Buff is Buff_FiveCardCharlie);
         if (step.Buff is Buff_ConditionalDamage) Focus(gm.scoreText);
@@ -203,11 +211,12 @@ internal sealed class BuffActivationUI
         if (suit.HasValue) MarkHand(gm.dealerHand,gm.dealerHandArea,false,suit);
     }
 
-    private void MarkHand(List<CardData> hand, Transform area, bool all, CardSuit? suit)
+    private void MarkHand(List<CardData> hand, Transform area, bool all, CardSuit? suit, bool smallOnly=false)
     {
         for (int i=0; i<hand.Count && i<area.childCount; i++)
         {
-            bool match = all || (suit.HasValue && hand[i].Tier>0 && hand[i].Suit==suit);
+            if (smallOnly && !Buff_SmallCards.Qualifies(hand[i])) continue;
+            bool match = smallOnly || all || (suit.HasValue && hand[i].Tier>0 && hand[i].Suit==suit);
             for (int j=0; !suit.HasValue && !match && j<hand.Count; j++)
                 match = i!=j && hand[i].value == hand[j].value;
             if (!match) continue;
@@ -228,6 +237,15 @@ internal sealed class BuffActivationUI
         float pulse = Mathf.Sin(t*Mathf.PI);
         float k = Mathf.Clamp01((t-(toss ? .48f : .12f))/(toss ? .45f : .66f));
         Paint(Mathf.RoundToInt(Mathf.Lerp(step.Before,step.After,1-Mathf.Pow(1-k,3))));
+        if (step.Buff is Buff_SmallCards && cards.Count > 0)
+        {
+            int shown = Mathf.Min(cards.Count, 1 + (int)(t * 1.35f / .08f));
+            if (shown != shownSmallCards)
+            {
+                shownSmallCards = shown;
+                order.text = $"{stepOrder}    •    {shown} lá  +{shown * Buff_SmallCards.PercentPerCard(step.Level)}%";
+            }
+        }
         meter.localScale = Vector3.one*(1+.13f*pulse);
         banner.localScale = Vector3.one*(.97f+.065f*pulse);
         float spin = toss && t<.5f ? Mathf.Abs(Mathf.Cos(6*Mathf.PI*t)) : 1;

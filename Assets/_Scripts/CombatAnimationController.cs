@@ -28,6 +28,13 @@ internal sealed class CombatAnimationController
             ui.Pulse(gm.inventoryUI.backpackButton.transform, buff.data.icon);
     }
 
+    internal void Thorns(RuntimeBuff buff, int damage)
+    {
+        if (ui == null) return;
+        ui.Reward(buff.data.icon, buff.data.buffName, $"-{damage} HP", false, 670);
+        if (gm.enemy.portraitImage) ui.Pulse(gm.enemy.portraitImage.transform, buff.data.icon);
+    }
+
     internal void CardReward(Sprite icon,string title,string value,bool hp) => ui?.Reward(icon,title,value,hp);
 
     internal void Reward(RuntimeBuff buff, int hp, int gold)

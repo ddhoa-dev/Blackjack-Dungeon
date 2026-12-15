@@ -55,6 +55,8 @@ public class CharacterBase : MonoBehaviour
         // Tính toán chỉ số lần đầu
         RecalculateStats();
 
+        StoredTenths = 0;
+        PotionCharged = false;
         currentHP = maxHP; // Hồi đầy máu lúc đầu
         UpdateUI();
         UpdateGoldUI();
@@ -205,12 +207,34 @@ public class CharacterBase : MonoBehaviour
         if (goldText) goldText.text = GoldLabel;
     }
 
-    public void Heal(int amount)
+    internal RuntimeBuff OverhealBuff => activeBuffs.Find(b => b.data is Buff_Overheal);
+    internal int StoredTenths { get; private set; }
+    internal bool PotionCharged { get; set; }
+
+    internal int Spendable(int bet) => Mathf.Min(StoredTenths, Mathf.Clamp(bet, 0, StoredTenths) * 10);
+    internal void SpendOverheal(int tenths) => StoredTenths = Mathf.Max(0, StoredTenths - tenths);
+
+    public void Heal(int amount) => Heal(amount, false);
+
+    internal bool Heal(int amount, bool fromPotion)
     {
-        currentHP += amount;
+        if (amount <= 0) return false;
+        int restored = Mathf.Clamp(maxHP - currentHP, 0, amount);
+        var buff = OverhealBuff;
+        if (buff != null && (!fromPotion || !PotionCharged))
+        {
+            int cap = Buff_Overheal.Capacity(buff.level) * 10;
+            int gain = Mathf.Min(cap - StoredTenths, (amount - restored) * 10 + restored * buff.level);
+            StoredTenths += gain;
+            if (fromPotion && gain > 0) PotionCharged = true;
+            if (restored == 0) return gain > 0;
+        }
+        if (restored == 0) return false;
+        currentHP += restored;
         if (currentHP > maxHP) currentHP = maxHP;
         UpdateUI();
         if (hpText) hpText.transform.DOPunchScale(Vector3.one * 0.2f, 0.2f);
+        return true;
     }
 
     public bool IsInventoryFull()

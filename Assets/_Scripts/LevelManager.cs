@@ -33,6 +33,7 @@ internal sealed class LevelManager
     {
         completed = false;
         gm.currentBattleTurn = 0;
+        gm.player.PotionCharged = false;
         if (gm.playerDeck) gm.playerDeck.GoldThisLevel=0;
         gm.hasSlimeRevived = false;
         gm.poisonStacks = 0;

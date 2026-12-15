@@ -175,6 +175,7 @@ public class GameManager : MonoBehaviour
     {
         yield return round.RevealRemaining();
         yield return Animation.Play(result, log, busted, () => round.ApplyImpact(result, busted));
+        round.Reflect(result);
         yield return round.Collect();
         yield return levels.EndTurnSequence();
     }
