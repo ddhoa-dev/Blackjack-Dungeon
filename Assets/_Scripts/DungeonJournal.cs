@@ -21,9 +21,9 @@ public sealed class DungeonJournal : MonoBehaviour
     [SerializeField] private BuffData[] buffs;
 
     private readonly List<ScriptableObject>[] chapters = {
-        new List<ScriptableObject>(), new List<ScriptableObject>(), new List<ScriptableObject>()
+        new List<ScriptableObject>(), new List<ScriptableObject>(), new List<ScriptableObject>(), new List<ScriptableObject>()
     };
-    private readonly int[] bookmarks = new int[3];
+    private readonly int[] bookmarks = new int[4];
     private static DungeonJournal active;
     private JournalPages pages;
     private BuffView ui;
@@ -41,6 +41,7 @@ public sealed class DungeonJournal : MonoBehaviour
         Register(0,items);
         Register(1,elites);
         Register(2,buffs);
+        Register(3,new ScriptableObject[]{Resources.Load<ForgeConfig>("ForgeConfig")});
         canvas = (RectTransform)helpButton.parent;
         ui = new BuffView(font,null);
         Vector2 pos = helpButton.anchoredPosition;

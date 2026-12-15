@@ -12,7 +12,7 @@ public sealed class BuffTheme
 // All dimensions use the Canvas Scaler reference resolution.
 internal sealed class BuffView
 {
-    internal const string Gold = "#FFD782", Ink = "#211622", Cream = "#F1E5D2";
+    internal const string Gold = "#D4B18A", Ink = "#1F1B22", Cream = "#F1E5D2";
     internal static readonly string[] Rank = { "", "I", "II", "III" };
     internal static readonly string[] Metal = { "", "#CA8751", "#BBC7D5", "#F4C65D" };
     private readonly TMP_FontAsset font;
@@ -57,7 +57,7 @@ internal sealed class BuffView
 
     internal static RectTransform Frame(Transform parent, string name, float x, float y, float w, float h)
     {
-        var r = Box(parent,name,x,y,w,h,"#AC7948");
+        var r = Box(parent,name,x,y,w,h,"#846347");
         Box(r,"Inset",0,0,w-6,h-6,Ink);
         return r;
     }
@@ -115,7 +115,7 @@ internal sealed class BuffView
 
     internal static string Category(BuffData data) => data switch
     {
-        Buff_EliteHunter => "Kinh tế",
+        Buff_EliteHunter or Buff_Interest => "Kinh tế",
         Buff_WellPrepared => "Hồi phục",
         Buff_Defense => "Phòng thủ",
         Buff_StatModifier => "Chỉ số",

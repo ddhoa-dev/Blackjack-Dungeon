@@ -11,11 +11,14 @@ internal static class CombatResolver
         public readonly int Damage;
         public readonly bool Blackjack;
 
-        public Result(Outcome outcome, int damage, bool blackjack = false)
+        internal readonly CardEffects Cards;
+
+        public Result(Outcome outcome, int damage, bool blackjack = false, CardEffects cards = default)
         {
             Outcome = outcome;
             Damage = damage;
             Blackjack = blackjack;
+            Cards = cards;
         }
     }
 
@@ -48,6 +51,7 @@ internal static class CombatResolver
         int playerScore = gm.CalculateScore(gm.playerHand);
         int dealerScore = gm.CalculateScore(gm.dealerHand);
 
+        var cards=CardEffects.Read(gm);
         if (!playerBusted)
         {
             if (gm.isInstantWin || dealerScore > 21 || playerScore > dealerScore)
@@ -55,12 +59,13 @@ internal static class CombatResolver
                 bool blackjack = playerScore == 21 && gm.playerHand.Count == 2;
                 int damage = blackjack ? Mathf.RoundToInt(gm.currentBet * 1.5f) : gm.currentBet;
                 if (blackjack) log.Record(gm.currentBet, damage, "BLACKJACK");
-                return new Result(Outcome.Win, PlayerDamage(gm, ability, damage, playerScore, isDouble, log), blackjack);
+                damage=cards.Scale(damage,true,log);
+                return new Result(Outcome.Win, PlayerDamage(gm, ability, damage, playerScore, isDouble, log), blackjack,cards);
             }
-            if (playerScore == dealerScore) return new Result(Outcome.Push, 0);
+            if (playerScore == dealerScore) return new Result(Outcome.Push, 0,false,cards);
         }
 
-        return new Result(Outcome.Loss, DealerDamage(gm, ability, dealerScore, log));
+        return new Result(Outcome.Loss, DealerDamage(gm, ability, dealerScore, log,cards),false,cards);
     }
 
     private static int PlayerDamage(GameManager gm, EnemyAbilityData ability, int damage, int score,
@@ -84,9 +89,9 @@ internal static class CombatResolver
         return damage;
     }
 
-    private static int DealerDamage(GameManager gm, EnemyAbilityData ability, int score, CombatEffectRecorder log)
+    private static int DealerDamage(GameManager gm, EnemyAbilityData ability, int score, CombatEffectRecorder log, CardEffects cards)
     {
-        int damage = gm.player.CalculateFinalIncomingDamage(gm.currentBet, score, log);
+        int damage = gm.player.CalculateFinalIncomingDamage(cards.Scale(gm.currentBet,false,log), score, log);
         damage = gm.Modifiers.Apply(damage, gm.tempDamageMultiplier, log);
         if (gm.tempBlock > 0)
         {

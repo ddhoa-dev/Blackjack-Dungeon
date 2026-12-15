@@ -11,6 +11,7 @@ internal sealed class LevelManager
     private EnemyData enemy;
     private RuntimeBuff healingBuff;
     private int healed;
+    private bool completed;
 
     internal LevelManager(GameManager gm, BattleUI ui, RoundController round, BuffSelectionManager buffs)
     {
@@ -30,7 +31,9 @@ internal sealed class LevelManager
 
     internal void StartLevel()
     {
+        completed = false;
         gm.currentBattleTurn = 0;
+        if (gm.playerDeck) gm.playerDeck.GoldThisLevel=0;
         gm.hasSlimeRevived = false;
         gm.poisonStacks = 0;
 
@@ -111,9 +114,26 @@ internal sealed class LevelManager
         }
     }
 
+    internal static int BaseReward(GameManager game, int level)
+    {
+        int tier = Mathf.Clamp((level - 1) / Mathf.Max(1, game.levelsPerGoldStep), 0, game.maxGoldSteps);
+        return IsEliteLevel(level) ? game.eliteGoldBase + tier * game.eliteGoldStep
+                                   : game.normalGoldBase + tier * game.normalGoldStep;
+    }
+
     private void CompleteLevel()
     {
-        int reward = IsEliteLevel(gm.currentLevel) ? 70 : 30;
+        if (completed) return;
+        completed = true;
+        // Diamond payouts have landed. Exclude the kill reward and all kill hooks.
+        int balance = gm.player.currentGold;
+        int interest = gm.player.InterestAt(balance);
+        if (interest > 0)
+        {
+            gm.player.AddGold(interest);
+            gm.Animation.Reward(gm.player.InterestBuff, 0, interest);
+        }
+        int reward = BaseReward(gm, gm.currentLevel);
         gm.player.AddGold(reward);
         SfxManager.Play(Sfx.Victory);
         foreach (var buff in gm.player.activeBuffs)
@@ -122,7 +142,7 @@ internal sealed class LevelManager
             buff.data.OnEnemyKilled(gm, enemy, buff.level);
             gm.Animation.Reward(buff, 0, gm.player.currentGold-gold);
         }
-        ui.Notify($"ĐỊCH ĐÃ BẠI! (+{reward} Vàng)");
+        ui.Notify($"ĐỊCH ĐÃ BẠI! (+{gm.player.currentGold - balance} Vàng)");
 
         var hero = gm.GetCurrentHero();
         if (hero != null && hero.passiveType == HeroPassiveType.HealOnLevel)
@@ -131,6 +151,6 @@ internal sealed class LevelManager
         if (gm.levelsPerBuff > 0 && gm.currentLevel % gm.levelsPerBuff == 0)
             gm.After(1f, buffs.ShowBuffSelection);
         else
-            gm.After(1f, gm.ShowShop);
+            gm.After(1f, gm.AfterBuffs);
     }
 }

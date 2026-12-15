@@ -114,7 +114,7 @@ public class ShopManager : MonoBehaviour
                 // Cập nhật UI
                 UpdateGoldUI();
 
-                Destroy(slotUI.gameObject); //xóa luôn cái slot đó khỏi màn hình shop
+                slotUI.Setup(null, gameManager, true); // Keep the other offers in their original positions.
 
                 Debug.Log("Mua thành công!");
             }
@@ -122,18 +122,18 @@ public class ShopManager : MonoBehaviour
             {
                 var player = gameManager.player;
                 SfxManager.Play(Sfx.Deny);
-                gameManager.ShowNotification($"<color=red>TÚI ĐỒ ĐÃ ĐẦY ({player.inventory.Count}/{player.maxInventorySlots})!</color>");
+                gameManager.ShowNotification($"<color=#FF957E>TÚI ĐỒ ĐÃ ĐẦY ({player.inventory.Count}/{player.maxInventorySlots})!</color>");
             }
         }
         else
         {
             SfxManager.Play(Sfx.Deny);
-            gameManager.ShowNotification("<color=red>KHÔNG ĐỦ TIỀN!</color>");
+            gameManager.ShowNotification("<color=#FF957E>KHÔNG ĐỦ TIỀN!</color>");
         }
     }
 
     void UpdateGoldUI()
     {
-        if (playerGoldText) playerGoldText.text = "Vàng: " + gameManager.player.currentGold;
+        if (playerGoldText) playerGoldText.text = gameManager.player.GoldLabel;
     }
 }

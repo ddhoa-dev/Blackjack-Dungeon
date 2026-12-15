@@ -1071,10 +1071,10 @@ RectTransform:
   - {fileID: 1670657588}
   m_Father: {fileID: 1302368130}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -4.107666, y: 52.335083}
-  m_SizeDelta: {x: -1601.2902, y: -937.7664}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: -38}
+  m_SizeDelta: {x: 960, y: 854}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &195290557
 MonoBehaviour:
@@ -1148,8 +1148,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -592.99963}
-  m_SizeDelta: {x: 1201.0847, y: 105.3608}
+  m_AnchoredPosition: {x: 0, y: -205}
+  m_SizeDelta: {x: 860, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &206083373
 MonoBehaviour:
@@ -1171,9 +1171,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "L\u01B0u \xFD: Ch\u1EC9 c\xF3 th\u1EC3 s\u1EED d\u1EE5ng items trong giai
-    \u0111o\u1EA1n \u0111\u01B0\u1EE3c chia 2 l\xE1 \u0111\u1EA7u, n\u1EBFu \u0111\xE3
-    HIT th\xEC kh\xF4ng th\u1EC3 d\xFAng n\u1EEFa."
+  m_text: "Dùng vật phẩm sau khi chia bài và trước lần HIT đầu tiên."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1182,8 +1180,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+    rgba: 4289510862
+  m_fontColor: {r: 0.80784, g: 0.74118, b: 0.67451, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1200,8 +1198,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36
-  m_fontSizeBase: 36
+  m_fontSize: 28
+  m_fontSizeBase: 28
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -3177,8 +3175,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -0.0000038147, y: -412}
-  m_SizeDelta: {x: 289.3333, y: 135.3333}
+  m_AnchoredPosition: {x: 0, y: -316}
+  m_SizeDelta: {x: 340, y: 116}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &645060665
 MonoBehaviour:
@@ -3462,8 +3460,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -1, y: 614}
-  m_SizeDelta: {x: 200, y: 50}
+  m_AnchoredPosition: {x: 0, y: 614}
+  m_SizeDelta: {x: 352, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &762702862
 MonoBehaviour:
@@ -3515,11 +3513,11 @@ MonoBehaviour:
   m_fontSize: 36
   m_fontSizeBase: 36
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 36
   m_fontStyle: 0
-  m_HorizontalAlignment: 1
+  m_HorizontalAlignment: 2
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -5332,8 +5330,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -3.5557, y: 0.00103}
-  m_SizeDelta: {x: 657.45, y: 184.23}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 480, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1377237714
 MonoBehaviour:
@@ -5355,7 +5353,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: SHOP
+  m_text: "CỬA HÀNG"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -5364,8 +5362,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+    rgba: 4292011247
+  m_fontColor: {r: 0.93725, g: 0.89412, b: 0.82353, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -5382,8 +5380,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 90
-  m_fontSizeBase: 90
+  m_fontSize: 51
+  m_fontSizeBase: 51
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -6138,8 +6136,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0.0000038146973, y: 0.00084019}
-  m_SizeDelta: {x: 958.71, y: 502.23}
+  m_AnchoredPosition: {x: 0, y: 52}
+  m_SizeDelta: {x: 840, y: 435}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1564934825
 MonoBehaviour:
@@ -6162,9 +6160,9 @@ MonoBehaviour:
   m_StartCorner: 0
   m_StartAxis: 0
   m_CellSize: {x: 150, y: 150}
-  m_Spacing: {x: 40, y: 40}
-  m_Constraint: 2
-  m_ConstraintCount: 2
+  m_Spacing: {x: 114, y: 71}
+  m_Constraint: 1
+  m_ConstraintCount: 3
 --- !u!1 &1603457731
 GameObject:
   m_ObjectHideFlags: 0
@@ -6895,10 +6893,10 @@ RectTransform:
   - {fileID: 1377237713}
   m_Father: {fileID: 195290556}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -9.2751465, y: 424}
-  m_SizeDelta: {x: -294.1519, y: -318.0018}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 330}
+  m_SizeDelta: {x: 510, y: 110}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1670657589
 MonoBehaviour:
@@ -7741,6 +7739,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: e4f65bde5dd7e4d4e82a64bf023bce42, type: 2}
   - {fileID: 11400000, guid: 5f77d9dd3072ba74eae285a81cf3c21c, type: 2}
   - {fileID: 11400000, guid: 6567d5c4ccf24d24ab60dc8f254c57db, type: 2}
+  - {fileID: 11400000, guid: 65e73b06862165c55de044c4f1b270e6, type: 2}
   buffCardPrefab: {fileID: 258607003408299970, guid: c13435f660680f94786c6e94b87daa4f, type: 3}
   buffSelectionPanel: {fileID: 1863149536}
   buffContainer: {fileID: 1961669347}
@@ -7758,6 +7757,10 @@ MonoBehaviour:
   levelText: {fileID: 1117805353}
   notificationText: {fileID: 452856297}
   heroPortraitUI: {fileID: 1603457733}
+  heroFrame: {fileID: 1174764761}
+  enemyFrame: {fileID: 1378999125}
+  attackIcon: {fileID: 21300000, guid: 3b0497f5c50d040478fa02e4bfaa9402, type: 3}
+  coinIcon: {fileID: 21300000, guid: 111f96d011e41e14781eb984e8c61986, type: 3}
   buffTheme:
     window: {fileID: 21300000, guid: 7eb9b9f702183b9459164ea2894fda6f, type: 3}
     knight: {fileID: 21300000, guid: 93462bce95c35434b84fceca9d9150eb, type: 3}
@@ -8081,7 +8084,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "R\u1EDDi Shop"
+  m_text: "RỜI CỬA HÀNG"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -8090,8 +8093,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4289506492
-  m_fontColor: {r: 0.735849, g: 0.67614806, b: 0.67614806, a: 1}
+    rgba: 4292011247
+  m_fontColor: {r: 0.93725, g: 0.89412, b: 0.82353, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -8108,8 +8111,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36
-  m_fontSizeBase: 36
+  m_fontSize: 32
+  m_fontSizeBase: 32
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -8616,7 +8619,7 @@ MonoBehaviour:
   hpBarFill: {fileID: 0}
   nameText: {fileID: 0}
   hpText: {fileID: 119433504}
-  goldText: {fileID: 0}
+  goldText: {fileID: 766696959}
   buffContainer: {fileID: 0}
   buffIconPrefab: {fileID: 0}
   inventory: []

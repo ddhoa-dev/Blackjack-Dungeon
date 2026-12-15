@@ -10,12 +10,12 @@ internal sealed class JournalPages
 {
     private const string Pen = "#352018", Red = "#772819", Bronze = "#86532F";
     private const int Capacity = 12;
-    private static readonly string[] Chapters = { "ITEM", "ELITE", "BUFF" };
-    private static readonly string[] Headings = { "VẬT PHẨM", "QUÁI TINH ANH", "BỔ TRỢ" };
+    private static readonly string[] Chapters = { "ITEM", "ELITE", "BUFF", "LÒ RÈN" };
+    private static readonly string[] Headings = { "VẬT PHẨM", "QUÁI TINH ANH", "BỔ TRỢ", "BÀI VÀ LÒ RÈN" };
     private readonly BuffView ui;
     private readonly JournalArt art;
     private readonly RectTransform left, right, selected;
-    private readonly RectTransform[] tabs = new RectTransform[3];
+    private readonly RectTransform[] tabs = new RectTransform[4];
     private readonly Image[] icons = new Image[Capacity];
     private readonly TextMeshProUGUI[] labels = new TextMeshProUGUI[Capacity];
     private readonly TextMeshProUGUI heading, counter;
@@ -127,13 +127,13 @@ internal sealed class JournalPages
     {
         string title = entry switch {
             ItemData item => item.itemName, EnemyData enemy => enemy.enemyName,
-            BuffData buff => buff.buffName, _ => null
+            BuffData buff => buff.buffName, ForgeConfig => "Rèn bài", _ => null
         };
         return string.IsNullOrWhiteSpace(title) ? entry.name : title;
     }
 
     private static Sprite SpriteOf(ScriptableObject entry) => entry switch {
-        ItemData item => item.icon, EnemyData enemy => enemy.portrait, BuffData buff => buff.icon, _ => null
+        ItemData item => item.icon, EnemyData enemy => enemy.portrait, BuffData buff => buff.icon, ForgeConfig forge => forge.Face(1,CardSuit.Spade,3), _ => null
     };
 
     internal void ShowEntry(List<ScriptableObject> entries,int index)
@@ -171,9 +171,35 @@ internal sealed class JournalPages
         var entry = entries[index];
         counter.text = $"<b>{index+1:00}</b>  /  {entries.Count:00}";
         if (entry is BuffData buff) DrawBuff(buff);
+        else if(entry is ForgeConfig cfg) DrawForge(cfg);
         else DrawProfile(entry);
         detail.anchoredPosition = new Vector2(26,0);
         detail.DOAnchorPosX(0,.16f).SetEase(Ease.OutCubic).SetUpdate(true);
+    }
+
+    private void DrawForge(ForgeConfig cfg)
+    {
+        ui.Label(detail,"<b>LÒ RÈN</b>",0,-433,760,80,54,Pen);
+        Rule(detail,-383);
+        ui.Label(detail,$"Sau mỗi Elite, dùng Gold để rèn bài trước khi vào Shop. Mỗi lần có {cfg.points} điểm rèn và 1 lượt chế tác. Mỗi lá chỉ lên một cấp.",0,-301,772,137,31,Pen);
+        for(int i=1;i<=3;i++)
+        {
+            int x=(i-2)*250;
+            var t=cfg.At(i);
+            Art(detail,cfg.Face(1,CardSuit.Heart,i),x,-151,95,133);
+            ui.Label(detail,$"<b>{ForgeConfig.Metals[i]}</b>\n{t.points} điểm • {t.price}g",x,-39,243,84,29,Red);
+        }
+        var a=cfg.bronze;
+        var b=cfg.silver;
+        var c=cfg.gold;
+        string text=$"Cơ   Thắng hồi {a.heal}/{b.heal}/{c.heal} HP + {a.healPercent}/{b.healPercent}/{c.healPercent}% cược.\n"+
+            $"Bích   Thắng tăng {a.attack}/{b.attack}/{c.attack}% sát thương.\n"+
+            $"Chuồn   Thua giảm {a.block}/{b.block}/{c.block}% cược, tối đa {cfg.blockLimit}%.\n"+
+            $"Rô   Mọi kết quả nhận {a.gold}/{b.gold}/{c.gold}g, tối đa {cfg.goldLimit}g/màn.\n"+
+            $"Rèn Rô thường lên Đồng hoàn {cfg.diamondBronzeRefund}g/lá.\nBài của cả hai bên đều có lợi cho bạn.";
+        ui.Label(detail,text,0,114,780,207,31,Pen,true);
+        Rule(detail,235);
+        ui.Label(detail,$"Chọn thiêu hủy 1 lá ({cfg.destroyBase}–{cfg.destroyLimit}g, giữ ≥{cfg.minCards} lá) hoặc đổi chất tối đa {cfg.conversions} lá ({cfg.normal.conversion}/{a.conversion}/{b.conversion}/{c.conversion}g mỗi lá). Đổi chất giữ cấp, tối đa {cfg.copies} bản cùng hạng và chất.",0,321,780,145,30,Red);
     }
 
     private void DrawProfile(ScriptableObject entry)

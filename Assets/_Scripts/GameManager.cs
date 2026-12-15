@@ -44,6 +44,12 @@ public class GameManager : MonoBehaviour
     public Button buffRerollButton;
     public int levelsPerBuff = 2;
 
+    [Header("Thưởng vàng theo màn")]
+    [Min(1)] public int levelsPerGoldStep = 6;
+    [Min(0)] public int maxGoldSteps = 8;
+    [Min(0)] public int normalGoldBase = 30, eliteGoldBase = 70;
+    [Min(0)] public int normalGoldStep = 1, eliteGoldStep = 4;
+
     [Header("Sudden Death Config")]
     public int currentBattleTurn = 0;
     public int turnLimitBeforeBurn = 5;
@@ -61,6 +67,8 @@ public class GameManager : MonoBehaviour
     public TextMeshProUGUI levelText;
     public TextMeshProUGUI notificationText;
     public Image heroPortraitUI;
+    public RectTransform heroFrame, enemyFrame;
+    public Sprite attackIcon, coinIcon;
     public BuffTheme buffTheme = new BuffTheme();
 
     [Header("UI Nút Bấm & Panel")]
@@ -118,12 +126,17 @@ public class GameManager : MonoBehaviour
         ui.ShowHero(currentHero);
         player.Initialize(currentHero != null ? currentHero.baseHP : -1);
         if (levelText && levelText.canvas)
-            BuffHUD.Attach(this, levelText.canvas.rootCanvas, round);
+        {
+            var canvas = levelText.canvas.rootCanvas;
+            CombatHUD.Attach(this, canvas);
+            BuffHUD.Attach(this, canvas, round);
+        }
         if (currentHero != null && currentHero.startingBuff != null)
             player.AddOrUpgradeBuff(currentHero.startingBuff);
 
         if (buffSelectionPanel) buffSelectionPanel.SetActive(false);
         Animation.Init();
+        if (playerDeck) playerDeck.BeginRun(Resources.Load<ForgeConfig>("ForgeConfig"));
         levels.StartLevel();
     }
 
@@ -168,6 +181,20 @@ public class GameManager : MonoBehaviour
 
     public void OnRerollBuffsPressed() => buffs.Reroll();
     public void ProceedToNextLevel() => levels.Advance();
+
+    private int lastForgeLevel;
+    internal void AfterBuffs()
+    {
+        if (LevelManager.IsEliteLevel(currentLevel) && playerDeck && playerDeck.Forge && levelText && levelText.canvas)
+        {
+            if(lastForgeLevel==currentLevel) return;
+            lastForgeLevel=currentLevel;
+            ui.SetPanels(false,false);
+            ForgeUI.Open(this);
+            return;
+        }
+        ShowShop();
+    }
 
     internal void ShowShop()
     {

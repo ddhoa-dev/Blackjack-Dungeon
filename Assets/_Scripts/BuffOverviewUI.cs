@@ -33,7 +33,7 @@ internal sealed class BuffOverviewUI
         Art(panel,theme.knight,-752,419,240,240);
         Art(panel,theme.knight,752,419,240,240).localScale = new Vector3(-1,1,1);
         Art(panel,theme.banner,0,-481,850,98);
-        view.Label(panel,"<b>HỒ SƠ ANH HÙNG</b>",0,-481,680,72,44,Gold);
+        view.Label(panel,"<b>HỒ SƠ ANH HÙNG</b>",0,-481,680,72,44,Cream);
         var exit = theme.close ? Art(panel,theme.close,815,-484,85,85) : Frame(panel,"Close",815,-484,85,85);
         if (!theme.close) view.Label(exit,"X",0,0,70,64,36);
         Button(exit,() => close());
@@ -53,7 +53,7 @@ internal sealed class BuffOverviewUI
         string name = hero ? hero.heroName : "Chưa chọn Hero";
         string skill = hero && !string.IsNullOrWhiteSpace(hero.description)
             ? hero.description : "Chưa có thông tin kỹ năng.";
-        view.Label(panel,"<b>"+name+"</b>",-388,-315,360,100,52,Gold,true);
+        view.Label(panel,"<b>"+name+"</b>",-388,-315,360,100,52,Cream,true);
         Box(panel,"Divider",-186,-315,2,150,"#886344");
         view.Label(panel,"<b>KỸ NĂNG NỘI TẠI</b>",325,-378,950,52,29,"#DDB57F",true);
         view.Label(panel,skill,325,-294,950,123,34,Cream,true);
@@ -141,7 +141,7 @@ internal sealed class BuffOverviewUI
         Clear(detail);
         detail = Rect(page,"Details",329,0,930,650);
         var buff = buffs[slot];
-        view.Label(detail,"<b>"+buff.data.buffName+"</b>",-117,-119,670,82,43,Gold,true);
+        view.Label(detail,"<b>"+buff.data.buffName+"</b>",-117,-119,670,82,43,Cream,true);
         view.Label(detail,Category(buff.data),330,-119,238,70,29,Cream);
         for (int level=1; level<=BuffData.MaxLevel; level++)
         {

@@ -98,6 +98,6 @@ internal sealed class BuffSelectionManager
             SfxManager.Play(Sfx.Buff);
         }
         if (gm.buffSelectionPanel) gm.buffSelectionPanel.SetActive(false);
-        gm.ShowShop();
+        gm.AfterBuffs();
     }
 }

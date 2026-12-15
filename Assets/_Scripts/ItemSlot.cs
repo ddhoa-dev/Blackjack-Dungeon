@@ -1,8 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.EventSystems; // Cần thư viện này để bắt sự kiện chuột
 
-public class ItemSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+public class ItemSlot : MonoBehaviour
 {
     [Header("UI Components")]
     public Image iconImage;
@@ -14,6 +13,7 @@ public class ItemSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     private ItemData itemData;
     private bool isShopSlot; // True = Hàng trong shop (Mua), False = Hàng trong túi (Dùng)
     private GameManager gm;
+    private TMPro.TextMeshProUGUI priceLabel;
 
     public void Setup(ItemData item, GameManager gameManager, bool isShop)
     {
@@ -28,15 +28,24 @@ public class ItemSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
             iconImage.enabled = true;
             button.interactable = true;
 
-            // --- CÀI ĐẶT TOOLTIP (Tên & Mô tả) ---
+            iconImage.preserveAspect = true;
+            if (isShop && gm && gm.levelText)
+            {
+                if (!priceLabel)
+                {
+                    var view = new BuffView(gm.levelText.font, gm.buffTheme);
+                    var plate = BuffView.Frame(transform, "Price", 0, 91, 130, 44);
+                    priceLabel = view.Label(plate, "", 0, 0, 116, 40, 29);
+                }
+                priceLabel.color = BuffView.Tint(BuffView.Cream);
+                priceLabel.text = $"{item.price}g";
+            }
+            if (priceLabel) priceLabel.transform.parent.gameObject.SetActive(isShop);
+
             if (tooltipTrigger)
             {
                 tooltipTrigger.header = item.itemName;
-
-                string content = item.description;
-                if (isShop) content += $"\n<color=yellow>Giá: {item.price} Gold</color>";
-
-                tooltipTrigger.content = content;
+                tooltipTrigger.content = item.description;
             }
         }
         else
@@ -44,14 +53,20 @@ public class ItemSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
             // Ô trống
             iconImage.enabled = false;
             button.interactable = false;
-            if (tooltipTrigger) tooltipTrigger.content = "";
+            if (priceLabel)
+            {
+                priceLabel.transform.parent.gameObject.SetActive(isShop);
+                priceLabel.text = "Đã bán";
+                priceLabel.color = BuffView.Tint("#BEAFA2");
+            }
+            if (tooltipTrigger) tooltipTrigger.header = tooltipTrigger.content = "";
         }
     }
 
     // Hàm gọi khi người chơi bấm vào nút
     public void OnClick()
     {
-        TooltipSystem.current.Hide();
+        if (TooltipSystem.current) TooltipSystem.current.Hide();
 
         if (itemData == null) return;
 
@@ -74,14 +89,4 @@ public class ItemSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         }
     }
 
-    // Tích hợp với TooltipSystem cũ của bạn (nếu dùng chuột PC)
-    public void OnPointerEnter(PointerEventData eventData)
-    {
-        if (tooltipTrigger) tooltipTrigger.OnPointerEnter(eventData);
-    }
-
-    public void OnPointerExit(PointerEventData eventData)
-    {
-        if (tooltipTrigger) tooltipTrigger.OnPointerExit(eventData);
-    }
 }

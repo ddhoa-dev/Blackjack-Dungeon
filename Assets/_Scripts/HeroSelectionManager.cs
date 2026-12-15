@@ -51,7 +51,7 @@ public class HeroSelectionManager : MonoBehaviour
         currentSelectedHero = hero;
 
         // Cập nhật Text thông báo
-        feedbackText.text = $"Đã chọn Hero: <color=yellow>{hero.heroName}</color>";
+        feedbackText.text = $"Đã chọn Hero: <color=#E3C09A>{hero.heroName}</color>";
 
         // Bật nút Start Game
         startGameButton.interactable = true;

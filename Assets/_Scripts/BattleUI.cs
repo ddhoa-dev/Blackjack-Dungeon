@@ -31,7 +31,7 @@ internal sealed class BattleUI
         }
 
         if (gm.enemyAbilityText)
-            gm.enemyAbilityText.text = ability != null ? $"<color=red>⚠️ {ability.description}</color>" : "";
+            gm.enemyAbilityText.text = ability != null ? $"<color=#FF957E>⚠️ {ability.description}</color>" : "";
     }
 
     internal void SetPanels(bool betting, bool gameplay)
@@ -53,14 +53,15 @@ internal sealed class BattleUI
         if (gm.scoreText) gm.scoreText.text = "";
         if (gm.enemyScoreText) gm.enemyScoreText.text = "";
         SetPanels(true, false);
-        gm.clearButton.interactable = true;
         RefreshBet();
 
         if (gm.levelText)
         {
             int turn = gm.currentBattleTurn + 1;
-            string color = turn >= gm.turnLimitBeforeBurn ? "red" : "white";
-            gm.levelText.text = $"LEVEL {gm.currentLevel} <size=60%><color={color}>(Turn {turn}/{gm.turnLimitBeforeBurn})</color></size>";
+            int limit = gm.turnLimitBeforeBurn;
+            string status = turn < limit ? $"LƯỢT {turn}/{limit}"
+                : $"LƯỢT {turn}\n<color=#FF9974>THIÊU ĐỐT -{gm.burnDamageAmount} HP</color>";
+            gm.levelText.text = $"TẦNG {gm.currentLevel}\n<size=70%>{status}</size>";
         }
     }
 
@@ -71,6 +72,7 @@ internal sealed class BattleUI
             gm.betAmountText.transform.DOPunchScale(Vector3.one * 0.2f, 0.1f);
 
         gm.dealButton.interactable = gm.currentBet > 0;
+        gm.clearButton.interactable = gm.currentBet > 0;
         if (gm.betButtons == null || gm.betValues == null) return;
 
         int available = gm.player.CurrentHP - gm.currentBet;
@@ -82,7 +84,7 @@ internal sealed class BattleUI
 
     internal void ShowDamage()
     {
-        if (gm.betAmountText) gm.betAmountText.text = "DMG: " + gm.currentBet;
+        if (gm.betAmountText) gm.betAmountText.text = "DMG  " + gm.currentBet;
     }
 
     internal void ShowPlayerTurn()
@@ -104,8 +106,8 @@ internal sealed class BattleUI
         if (!gm.scoreText) return;
         int bonus = gm.tempScoreBonus;
         string suffix = "";
-        if (bonus > 0) suffix = $" <color=green>(+{bonus})</color>";
-        else if (bonus < 0) suffix = $" <color=red>({bonus})</color>";
+        if (bonus > 0) suffix = $" <color=#9AD8AD>(+{bonus})</color>";
+        else if (bonus < 0) suffix = $" <color=#FF957E>({bonus})</color>";
         gm.scoreText.text = "Bạn: " + gm.CalculateScore(gm.playerHand) + suffix;
     }
 
@@ -144,12 +146,12 @@ internal sealed class BattleUI
     internal void ShowCombatResult(CombatResolver.Result result, bool playerBusted)
     {
         if (gm.betAmountText && result.Outcome != CombatResolver.Outcome.Push)
-            gm.betAmountText.text = "DMG: " + result.Damage;
+            gm.betAmountText.text = "DMG  " + result.Damage;
         switch (result.Outcome)
         {
             case CombatResolver.Outcome.Win:
                 SfxManager.Play(result.Blackjack ? Sfx.Blackjack : Sfx.Strike);
-                string prefix = result.Blackjack ? "<color=yellow>BLACKJACK!</color> " : "";
+                string prefix = result.Blackjack ? "<color=#E8BD88>BLACKJACK!</color> " : "";
                 Notify($"{prefix}THẮNG! GÂY {result.Damage} ST");
                 break;
             case CombatResolver.Outcome.Loss:
@@ -179,7 +181,7 @@ internal sealed class BattleUI
     internal void ShowBurn()
     {
         SfxManager.Play(Sfx.Burn);
-        Notify($"<color=red>THIÊU ĐỐT! (-{gm.burnDamageAmount} HP)</color>");
+        Notify($"<color=#FF957E>THIÊU ĐỐT! (-{gm.burnDamageAmount} HP)</color>");
         if (CombatSettings.Shake && gm.notificationText) gm.notificationText.transform.DOShakePosition(0.5f, 10f);
     }
 

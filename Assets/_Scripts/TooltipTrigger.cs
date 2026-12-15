@@ -10,12 +10,18 @@ public class TooltipTrigger : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     public void OnPointerEnter(PointerEventData eventData)
     {
         // Gọi hệ thống để hiện bảng
-        TooltipSystem.current.Show(content, header);
+        if (TooltipSystem.current && (!string.IsNullOrWhiteSpace(content) || !string.IsNullOrWhiteSpace(header)))
+            TooltipSystem.current.Show(content, header, this);
     }
 
     // Hàm gọi khi chuột bay ra
     public void OnPointerExit(PointerEventData eventData)
     {
-        TooltipSystem.current.Hide();
+        if (TooltipSystem.current) TooltipSystem.current.HideFor(this);
+    }
+
+    void OnDisable()
+    {
+        if (TooltipSystem.current) TooltipSystem.current.HideFor(this);
     }
 }

@@ -7,9 +7,11 @@ internal readonly struct CombatEffectStep
     internal readonly Sprite Icon;
     internal readonly int Before, After, Level;
     internal readonly BuffData Buff;
+    internal readonly CardSuit? Suit;
     internal readonly bool Enemy;
-    internal CombatEffectStep(string title, Sprite icon, int before, int after, BuffData buff, bool enemy, int level)
+    internal CombatEffectStep(string title, Sprite icon, int before, int after, BuffData buff, bool enemy, int level, CardSuit? suit)
     {
+        Suit = suit;
         Title = title;
         Icon = icon;
         Before = before;
@@ -24,9 +26,9 @@ internal readonly struct CombatEffectStep
 internal sealed class CombatEffectRecorder
 {
     internal readonly List<CombatEffectStep> Steps = new List<CombatEffectStep>();
-    internal void Record(int before, int after, string title, Sprite icon = null, BuffData buff = null, bool enemy = false, int level = 0)
+    internal void Record(int before, int after, string title, Sprite icon = null, BuffData buff = null, bool enemy = false, int level = 0, CardSuit? suit = null)
     {
-        if (before != after) Steps.Add(new CombatEffectStep(title, icon, before, after, buff, enemy, level));
+        if (before != after) Steps.Add(new CombatEffectStep(title, icon, before, after, buff, enemy, level, suit));
     }
 
     internal void Record(int before, int after, RuntimeBuff source)

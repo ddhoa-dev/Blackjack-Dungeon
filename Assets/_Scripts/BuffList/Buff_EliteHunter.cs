@@ -4,9 +4,9 @@ using UnityEngine;
 public class Buff_EliteHunter : BuffData
 {
     [Header("Vàng nhận thêm (Level 1, 2, 3)")]
-    public int[] bonusGold = { 15, 25, 40 };
+    public int[] bonusGold = { 20, 30, 40 };
 
-    public int[] normalGold = { 3, 5, 8 };
+    public int[] normalGold = { 5, 7, 10 };
 
     public override string GetDescription(int level)
     {

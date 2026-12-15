@@ -235,6 +235,7 @@ internal sealed class RoundController
         if (phase != Phase.Resolving) return;
         phase = Phase.Impact;
         ui.ShowCombatResult(result, playerBusted);
+        result.Cards.Pay(gm,result.Outcome==CombatResolver.Outcome.Win);
         if (result.Outcome == CombatResolver.Outcome.Win)
         {
             gm.enemy.TakeDamage(result.Damage);

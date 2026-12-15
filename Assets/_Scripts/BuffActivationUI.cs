@@ -18,7 +18,6 @@ internal sealed class BuffActivationUI
     private readonly Image[] lights = new Image[20];
     private readonly List<(RectTransform card, Vector2 origin, Image rim)> cards = new();
     private readonly List<Image> rims = new();
-    private readonly RectTransform bar, fill;
     private static readonly Color Amber = Tint("#FFD06D"), Ice = Tint("#83EAFF"), Red = Tint("#FF886C");
     private Vector2 source, destination;
     private RectTransform portrait;
@@ -26,7 +25,6 @@ internal sealed class BuffActivationUI
     private Color accent;
     private bool attack, charging, blocked, fatal;
     private int combo;
-    private float startHP, finalHP;
     private Transform highlight;
     private Vector3 scale;
     private Color labelColor;
@@ -63,10 +61,6 @@ internal sealed class BuffActivationUI
         guard = Rim("Ward", Ice);
         guard.sizeDelta = new Vector2(320,320);
         flash = Box(root,"Impact flash",0,0,292,292,"#FFFFFF");
-        bar = Box(root,"HP",0,0,285,18,"#231524");
-        fill = Box(bar,"Remaining HP",0,0,277,10,"#80E7A9");
-        fill.pivot = new Vector2(0,.5f);
-        fill.anchoredPosition = new Vector2(-138.5f,0);
         popup = view.Label(root,"",0,0,460,135,85);
         heal = view.Label(root,"",0,0,360,100,59,"#83FFC1");
         foreach (var label in new[]{popup,heal})
@@ -111,17 +105,15 @@ internal sealed class BuffActivationUI
         portrait = face ? face.rectTransform : null;
         if (portrait) portraitOrigin = portrait.anchoredPosition;
         destination = portrait ? At(portrait) : new Vector2(attack ? 980 : -980,490);
-        var hpText = (attack ? gm.enemy : gm.player).hpText;
-        bar.anchoredPosition = hpText ? At(hpText.transform)+Vector2.down*48 : destination+Vector2.down*165;
         guard.anchoredPosition = flash.anchoredPosition = destination;
-        source = new Vector2(0,Mathf.Min(614,root.rect.height/2-76));
+        source = gm.betAmountText ? At(gm.betAmountText.transform.parent)
+            : new Vector2(0, root.rect.height / 2 - 68);
         meter.anchoredPosition = source;
         hint.rectTransform.anchoredPosition = new Vector2(root.rect.width/2-365,-root.rect.height/2+90);
         hint.gameObject.SetActive(count>0);
         meter.gameObject.SetActive(true);
         popup.gameObject.SetActive(false);
         heal.gameObject.SetActive(false);
-        bar.gameObject.SetActive(false);
         guard.gameObject.SetActive(false);
         flash.gameObject.SetActive(false);
         banner.gameObject.SetActive(true);
@@ -164,7 +156,8 @@ internal sealed class BuffActivationUI
         showDelta = !toss;
         amount.text = toss ? "?" : delta;
         guard.gameObject.SetActive(!attack && reduction);
-        if (step.Buff is Buff_CardSynergy || step.Buff is Buff_FiveCardCharlie)
+        if (step.Suit.HasValue) MarkCards(false,step.Suit);
+        else if (step.Buff is Buff_CardSynergy || step.Buff is Buff_FiveCardCharlie)
             MarkCards(step.Buff is Buff_FiveCardCharlie);
         if (step.Buff is Buff_ConditionalDamage) Focus(gm.scoreText);
         if (step.Buff is Buff_Defense) Focus(gm.enemyScoreText);
@@ -204,15 +197,21 @@ internal sealed class BuffActivationUI
         return frame;
     }
 
-    private void MarkCards(bool all)
+    private void MarkCards(bool all, CardSuit? suit=null)
     {
-        for (int i=0; i<gm.playerHand.Count && i<gm.playerHandArea.childCount; i++)
+        MarkHand(gm.playerHand,gm.playerHandArea,all,suit);
+        if (suit.HasValue) MarkHand(gm.dealerHand,gm.dealerHandArea,false,suit);
+    }
+
+    private void MarkHand(List<CardData> hand, Transform area, bool all, CardSuit? suit)
+    {
+        for (int i=0; i<hand.Count && i<area.childCount; i++)
         {
-            bool match = all;
-            for (int j=0; !match && j<gm.playerHand.Count; j++)
-                match = i!=j && gm.playerHand[i].value == gm.playerHand[j].value;
+            bool match = all || (suit.HasValue && hand[i].Tier>0 && hand[i].Suit==suit);
+            for (int j=0; !suit.HasValue && !match && j<hand.Count; j++)
+                match = i!=j && hand[i].value == hand[j].value;
             if (!match) continue;
-            var card = gm.playerHandArea.GetChild(i) as RectTransform;
+            var card = area.GetChild(i) as RectTransform;
             if (!card) continue;
             if (rims.Count == cards.Count)
             {
@@ -320,12 +319,6 @@ internal sealed class BuffActivationUI
         }
         accent = blocked ? Ice : attack ? Amber : Red;
         meter.gameObject.SetActive(false);
-        bar.gameObject.SetActive(true);
-        var target = attack ? gm.enemy : gm.player;
-        float max = Mathf.Max(1,target.maxHP);
-        startHP = hp/max;
-        finalHP = target.CurrentHP/max;
-        fill.GetComponent<Image>().color = attack ? Red : Ice;
         flash.gameObject.SetActive(true);
         popup.gameObject.SetActive(true);
         popup.text = blocked ? "BLOCKED!" : "-"+damage;
@@ -344,8 +337,6 @@ internal sealed class BuffActivationUI
         visibility.alpha = Mathf.Clamp01(left*4f);
         if (portrait && CombatSettings.Shake && !blocked)
             portrait.anchoredPosition = portraitOrigin+Vector2.right*(Mathf.Sin(t*31)*21*left*left);
-        float hp = Mathf.Lerp(finalHP,startHP,left*left*left);
-        fill.localScale = new Vector3(hp,1,1);
         popup.rectTransform.anchoredPosition = Inside(destination,205)+Vector2.up*(94*t-35);
         popup.rectTransform.localScale = Vector3.one*(1+.24f*Mathf.Sin(Mathf.Min(1,3*t)*Mathf.PI));
         flash.GetComponent<Image>().color = new Color(accent.r,accent.g,accent.b,.62f*left*left*left);
@@ -379,13 +370,16 @@ internal sealed class BuffActivationUI
         Object.Destroy(obj.gameObject,.7f);
     }
 
-    internal void Reward(RuntimeBuff buff,string value,bool hp)
+    internal void Reward(RuntimeBuff buff,string value,bool hp) =>
+        Reward(buff.data.icon,buff.data.buffName,value,hp,buff.data is Buff_Interest ? 670 : -670);
+
+    internal void Reward(Sprite icon,string title,string value,bool hp,int x=-670)
     {
-        var row = Frame(root.parent,"Buff reward",-670,0,520,114);
-        Art(row,buff.data.icon,-198,0,90,90);
-        view.Label(row,buff.data.buffName,46,-21,385,48,31);
+        var row = Frame(root.parent,"Reward",x,hp?0:140,520,114);
+        Art(row,icon,-198,0,90,90);
+        view.Label(row,title,46,-21,385,48,31);
         view.Label(row,value,46,23,370,50,35,hp ? "#83FFC1" : Gold);
-        row.DOAnchorPosY(128,.7f).SetEase(Ease.OutCubic);
+        row.DOAnchorPosY(hp?128:-12,.7f).SetEase(Ease.OutCubic);
         row.gameObject.AddComponent<CanvasGroup>().DOFade(0,.25f).SetDelay(.7f);
         Object.Destroy(row.gameObject,1f);
     }

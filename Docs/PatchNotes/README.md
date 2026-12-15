@@ -4,9 +4,9 @@ Lưu mỗi bản cập nhật thành một file Markdown theo mẫu tên `YYYY-M
 
 [Bách khoa toàn thư](../Blackjack-Dungeon-Encyclopedia.docx) ghi lại cơ chế hiện hành. Khi thay đổi Hero, Buff, Item hoặc Elite, cập nhật mục tương ứng trong sách và giữ thông số cũ trong patch note để tiện đối chiếu.
 
-## Lịch sử phát hành
+## Đang thử nghiệm · Chưa phát hành
 
-- [0.3 · Cân bằng Pain, 5 Buff, 2 Item và 4 Elite](2026-12-14_v0.3.md) — 14/12/2026 · Đang thử nghiệm
+- [0.3 · Lò Rèn, kinh tế, giao diện và cân bằng Hero, Buff, Item, Elite](2026-12-14_v0.3.docx) — Cập nhật 15/12/2026
 
 ## Mẫu cho bản tiếp theo
 

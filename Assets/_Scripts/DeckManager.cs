@@ -11,12 +11,58 @@ public class DeckManager : MonoBehaviour
     public List<CardData> drawPile = new List<CardData>();
     public List<CardData> discardPile = new List<CardData>();
 
-    // Hàm khởi tạo ban đầu (Reset toàn bộ)
+    internal ForgeConfig Forge { get; private set; }
+    internal int Removed { get; private set; }
+    internal int GoldThisLevel;
+    private List<CardData> run;
+    internal List<CardData> Cards => run ?? deckPattern;
+
+    internal void BeginRun(ForgeConfig config)
+    {
+        if(!config || config.originals?.Length!=52 || config.faces?.Length!=208 ||
+           System.Array.Exists(config.faces,s=>!s) ||
+           deckPattern.Exists(c=>!c || System.Array.IndexOf(config.originals,c)<0))
+        {
+            Debug.LogError("Forge: thiếu dữ liệu mặt bài");
+            return;
+        }
+        Release();
+        Forge=config;
+        Removed=GoldThisLevel=0;
+        run=new List<CardData>();
+        foreach(var source in deckPattern)
+        {
+            int index=System.Array.IndexOf(config.originals,source);
+            var card=Instantiate(source);
+            card.Rank=index%13+1;
+            card.SetFace(config,(CardSuit)(index/13),0);
+            run.Add(card);
+        }
+    }
+
+    internal void RemoveCard(CardData card)
+    {
+        if(!run.Remove(card)) return;
+        drawPile.Remove(card);
+        discardPile.Remove(card);
+        Removed++;
+        Destroy(card);
+    }
+
+    void Release()
+    {
+        if(run!=null) foreach(var c in run) if(c) Destroy(c);
+        run=null;
+    }
+
+    void OnDestroy() => Release();
+
+    // Rebuild piles from the current run, including forged cards.
     public void InitializeDeck()
     {
         drawPile.Clear();
         discardPile.Clear();
-        drawPile.AddRange(deckPattern);
+        drawPile.AddRange(Cards);
         ShuffleDeck(drawPile);
     }
 

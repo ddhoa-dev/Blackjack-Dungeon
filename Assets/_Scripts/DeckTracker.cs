@@ -38,6 +38,7 @@ internal sealed class PublicDeck
 
     private static int Order(CardData c)
     {
+        if(c.Rank>0) return (int)c.Suit*100+c.Rank;
         string name = c.name.ToLowerInvariant();
         int rank = c.value==11 ? 1 : name.StartsWith("jack") ? 11 :
             name.StartsWith("queen") ? 12 : name.StartsWith("king") ? 13 : c.value;
@@ -54,12 +55,14 @@ public sealed class DeckTracker : MonoBehaviour
     private GameManager gm;
     private RoundController round;
     private BuffView ui;
-    private RectTransform root, piles, draw, discard, blocker, panel, window, shuffle, ribbon;
-    private TextMeshProUGUI drawCount, discardCount, caption;
+    private RectTransform root, piles, draw, blocker, panel, window, shuffle, ribbon;
+    private TextMeshProUGUI drawCount, caption;
+    private readonly GameObject[] backs = new GameObject[3];
     private bool busy, navigation;
     private EventSystem events;
     internal Vector3 DrawPoint => draw.position;
-    internal Vector3 DiscardPoint => discard.position;
+    // Collected cards leave the table below the draw pile, outside the canvas.
+    internal Vector3 DiscardPoint => root.TransformPoint(new Vector3(root.rect.xMax+160,-245,0));
     internal float HandWidth => Mathf.Min(1760,root.rect.width-630);
 
     internal static DeckTracker Attach(GameManager game,RoundController controller)
@@ -80,10 +83,14 @@ public sealed class DeckTracker : MonoBehaviour
         round = controller;
         root = rect;
         ui = new BuffView(gm.levelText.font,gm.buffTheme);
-        piles = Rect(root,"Piles",0,0,0,0);
-        draw = Pile("RÚT",0,out drawCount);
-        discard = Pile("BỎ",325,out discardCount);
-        ui.Label(piles,"Bộ bài  [D]",0,503,235,48,28,Gold);
+        piles = Rect(root,"Deck shortcut",0,0,0,0);
+        draw = Frame(piles,"Draw pile",0,0,164,224);
+        Button(draw,Open);
+        for (int i=2;i>=0;i--)
+            backs[i]=Art(draw,gm.cardBackSprite,-i*5,-i*5,136,190,i==0 ? "#FFFFFF" : "#998474").gameObject;
+        var tag = Frame(draw,"Deck count",0,106,224,58);
+        Button(tag,Open);
+        drawCount = ui.Label(tag,"",0,0,212,50,31,Cream);
         shuffle = Art(piles,gm.cardBackSprite,0,0,136,190);
         shuffle.gameObject.SetActive(false);
         blocker = Cover("Card motion","#00000000");
@@ -103,21 +110,10 @@ public sealed class DeckTracker : MonoBehaviour
         return obj;
     }
 
-    private RectTransform Pile(string name,float y,out TextMeshProUGUI number)
-    {
-        var slot = Frame(piles,name,0,y,164,224);
-        Button(slot,Open);
-        for (int i=2;i>=0;i--)
-            Art(slot,gm.cardBackSprite,-i*5,-i*5,136,190,i==0 ? "#FFFFFF" : "#998474");
-        var tag = Frame(slot,"Count",0,106,190,56);
-        number = ui.Label(tag,"",0,0,177,52,33,Gold);
-        return slot;
-    }
-
     private void OnRectTransformDimensionsChange()
     {
         if (!root || !piles) return;
-        piles.anchoredPosition = new Vector2(Mathf.Min(1090,root.rect.width/2-138),-45);
+        piles.anchoredPosition = new Vector2(Mathf.Min(1090,root.rect.width/2-138),-15);
         piles.localScale = Vector3.one*Mathf.Min(1,root.rect.height/1240);
         if (window) window.localScale = Vector3.one*Mathf.Min(1,root.rect.width/2120,root.rect.height/1160);
     }
@@ -142,15 +138,9 @@ public sealed class DeckTracker : MonoBehaviour
 
     internal void Refresh()
     {
-        var deck = gm.playerDeck;
-        SetCount(draw,drawCount,deck.drawPile.Count);
-        SetCount(discard,discardCount,deck.discardPile.Count);
-    }
-
-    private static void SetCount(RectTransform pile,TMP_Text label,int count)
-    {
-        label.text = pile.name+"   "+count;
-        for (int i=1;i<=3;i++) pile.GetChild(i).gameObject.SetActive(count>=4-i);
+        int count=gm.playerDeck.drawPile.Count;
+        drawCount.text = $"RÚT  <b>{count}</b>  <size=80%>[D]</size>";
+        for (int i=0;i<backs.Length;i++) backs[i].SetActive(count>i);
     }
 
     internal void Busy(bool value)
@@ -172,8 +162,8 @@ public sealed class DeckTracker : MonoBehaviour
     {
         if (t<=0) Caption("XÁO BÀI");
         shuffle.gameObject.SetActive(t<1);
-        shuffle.anchoredPosition = Vector2.Lerp(discard.anchoredPosition,draw.anchoredPosition,t)
-            + Vector2.left*(115*Mathf.Sin(t*Mathf.PI));
+        shuffle.anchoredPosition = draw.anchoredPosition
+            + new Vector2(-125*Mathf.Sin(t*Mathf.PI),-42*Mathf.Sin(2*t*Mathf.PI));
         shuffle.localRotation = Quaternion.Euler(0,0,360*t);
         if (t>=1) ribbon.gameObject.SetActive(false);
     }
@@ -234,9 +224,13 @@ public sealed class DeckTracker : MonoBehaviour
         answer(selected.Value);
     }
 
-    private void Open()
+    private bool summary;
+    private void Open() => Open(false);
+
+    private void Open(bool overview)
     {
         if (!Available || BuffHUD.Visible) return;
+        summary = overview;
         if (TooltipSystem.current) TooltipSystem.current.Hide();
         events = EventSystem.current;
         if (events)
@@ -257,25 +251,48 @@ public sealed class DeckTracker : MonoBehaviour
         if (!gm.buffTheme.close) ui.Label(exit,"X",0,0,75,75,44);
         Button(exit,()=>CloseIfOpen());
 
+        var tab=Frame(window,"Deck tab",-726,-421,320,63);
+        ui.Label(tab,summary?"Trận đấu":"Bộ bài",0,0,310,60,32,Gold);
+        Button(tab,()=>{Close(); Open(!summary);});
         var deck = gm.playerDeck;
         bool shared = gm.enemyDeck==deck;
         var up = shared && gm.dealerHand.Count>0 ? gm.dealerHand[0] : null;
-        var data = new PublicDeck(deck.deckPattern,deck.discardPile,gm.playerHand,up);
-        ui.Label(window,shared ? "<b>BỘ BÀI CHUNG</b>" : "<b>BỘ BÀI CỦA BẠN</b>",0,-422,1420,80,49,Gold);
-        ui.Label(window,$"<color=#FFD782>Chưa lộ   {data.Unknown}</color>       /       <color=#8DE8DF>Trên bàn   {data.Table}</color>       /       Đã bỏ   {data.Discard}",0,-339,1760,69,38);
+        var data = new PublicDeck(deck.Cards,deck.discardPile,gm.playerHand,up);
+        ui.Label(window,summary ? "<b>TỔNG QUAN BỘ BÀI</b>" : shared ? "<b>BỘ BÀI CHUNG</b>" : "<b>BỘ BÀI CỦA BẠN</b>",0,-422,1420,80,49,Gold);
+        if(summary)
+        {
+            var tiers=new int[4];
+            var suits=new int[4];
+            foreach(var c in deck.Cards){tiers[c.Tier]++;suits[(int)c.Suit]++;}
+            for(int i=0;i<4;i++)
+            {
+                float x=(i-1.5f)*420;
+                ui.Label(window,$"{ForgeConfig.Metals[i]}   {tiers[i]}",x,-340,410,56,33,i==0?Cream:Metal[i]);
+                ui.Label(window,$"{ForgeConfig.Suits[i]}   {suits[i]}   ({100f*suits[i]/deck.Cards.Count:F1}%)",x,-279,410,54,31);
+            }
+        }
+        else
+        {
+        ui.Label(window,$"<color=#E3D6C3>Chưa lộ   {data.Unknown}</color>       /       <color=#A6C9C6>Trên bàn   {data.Table}</color>       /       Đã bỏ   {data.Discard}",0,-339,1760,69,38);
         string note = shared && gm.dealerHand.Count>1
             ? $"Chưa lộ gồm {deck.drawPile.Count} lá trong chồng rút và 1 lá úp của Dealer."
             : "Các lá được xếp theo chất và hạng. Thứ tự rút được giữ kín.";
         ui.Label(window,note,0,-276,1720,53,30,"#DFCAAF");
+        }
         for (int i=0;i<data.Cards.Count;i++)
         {
             var entry = data.Cards[i];
             float x = (i%13-6)*138, y = -175+i/13*140;
-            bool used = entry.state==PublicDeck.State.Discard;
-            bool table = entry.state==PublicDeck.State.Table;
+            bool used = !summary && entry.state==PublicDeck.State.Discard;
+            bool table = !summary && entry.state==PublicDeck.State.Table;
             string color = used ? "#ADA2A1" : table ? "#8DE8DF" : Gold;
             var tile = Box(window,"Card",x,y,96,132,color);
             Art(tile,entry.card.cardImage,0,0,90,126,used ? "#646173" : "#FFFFFF");
+            if(summary && entry.card.Tier>0)
+            {
+                var tag=Box(tile,"Tier",30,46,36,32,Metal[entry.card.Tier]);
+                ui.Label(tag,Rank[entry.card.Tier],0,0,36,32,20,Ink);
+            }
             if (used || table)
             {
                 var tag = Box(tile,"State",0,46,90,32,"#100B1AF5");
@@ -283,12 +300,17 @@ public sealed class DeckTracker : MonoBehaviour
             }
         }
         Box(window,"Rule",0,324,1750,2,"#976942");
-        ui.Label(window,"SỐ LÁ CHƯA LỘ THEO ĐIỂM",0,349,1600,42,26,Gold);
+        if(summary)
+        {
+            for(int i=0;i<data.Cards.Count;i++)
+                if(data.Cards[i].state!=PublicDeck.State.Unknown) data.ByValue[data.Cards[i].card.value]++;
+        }
+        ui.Label(window,summary?"SỐ LÁ THEO ĐIỂM":"SỐ LÁ CHƯA LỘ THEO ĐIỂM",0,349,1600,42,26,Gold);
         for (int i=0;i<10;i++)
         {
             int value = i==0 ? 11 : i+1;
             string rank = i==0 ? "A" : value.ToString();
-            ui.Label(window,$"{rank}  <color=#FFD782><b>×{data.ByValue[value]}</b></color>",(i-4.5f)*165,393,155,50,32);
+            ui.Label(window,$"{rank}  <color=#E3D6C3><b>×{data.ByValue[value]}</b></color>",(i-4.5f)*165,393,155,50,32);
         }
         ui.Label(window,"10 gồm cả J, Q, K      •      D  /  ESC   Đóng",0,449,1630,52,28,"#DCC5A9");
     }

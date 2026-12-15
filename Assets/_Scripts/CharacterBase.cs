@@ -116,6 +116,7 @@ public class CharacterBase : MonoBehaviour
 
         // [QUAN TRỌNG] Tính lại chỉ số sau khi thay đổi buff
         RecalculateStats();
+        if (buffData is Buff_Interest) UpdateGoldUI();
         BuffChanged?.Invoke(existing);
     }
 
@@ -179,7 +180,7 @@ public class CharacterBase : MonoBehaviour
         if (hpText != null)
         {
             hpText.text = $"{currentHP}/{maxHP}";
-            hpText.color = (currentHP < maxHP * 0.3f) ? Color.red : Color.white;
+            hpText.color = (currentHP < maxHP * 0.3f) ? new Color(1f, .76f, .67f) : Color.white;
         }
         // [FIX] Cập nhật thanh máu trượt
         if (hpBarFill != null)
@@ -188,9 +189,20 @@ public class CharacterBase : MonoBehaviour
         }
     }
 
+    internal RuntimeBuff InterestBuff => activeBuffs.Find(b => b.data is Buff_Interest);
+
+    internal int InterestAt(int balance)
+    {
+        var buff = InterestBuff;
+        return buff == null ? 0 : ((Buff_Interest)buff.data).Interest(balance, buff.level);
+    }
+
+    internal string GoldLabel => InterestBuff == null ? currentGold.ToString()
+        : $"<size=68%>{currentGold}g  <color=#95EEA7>(+{InterestAt(currentGold)}g)</color></size>";
+
     void UpdateGoldUI()
     {
-        if (goldText) goldText.text = $"Gold: {currentGold}";
+        if (goldText) goldText.text = GoldLabel;
     }
 
     public void Heal(int amount)
@@ -199,7 +211,6 @@ public class CharacterBase : MonoBehaviour
         if (currentHP > maxHP) currentHP = maxHP;
         UpdateUI();
         if (hpText) hpText.transform.DOPunchScale(Vector3.one * 0.2f, 0.2f);
-        if (hpText) hpText.color = Color.green;
     }
 
     public bool IsInventoryFull()
